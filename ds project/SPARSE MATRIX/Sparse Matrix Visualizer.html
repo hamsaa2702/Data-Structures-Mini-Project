@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sparse Matrix Visualizer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a1e;--card:rgba(30,26,66,.75);--bd:rgba(150,120,255,.3);--tx:#ece9ff;--mu:#a9a3d6;--pu:#8b5cf6;--bl:#3b82f6;--ok:#34d399;--er:#fb7185;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 10% -10%,#3b1d8f55,transparent),radial-gradient(800px 500px at 100% 10%,#1d4ed855,transparent),var(--bg)}
+.w{max-width:1050px;margin:0 auto;padding:20px 16px 50px}
+h1{text-align:center;font-size:clamp(1.5rem,5vw,2.7rem);margin:14px 0 4px;background:linear-gradient(90deg,#a78bfa,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mu);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-top:16px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h2{margin:0 0 12px;font-size:1.15rem;color:#c4b5fd}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font:600 1.1rem ui-monospace,Menlo,Consolas,monospace;padding:11px 12px;border-radius:12px;border:2px solid var(--bd);background:#120f2e;color:var(--tx);outline:none;transition:.2s;width:80px;text-align:center}
+input:focus{border-color:var(--pu);box-shadow:0 0 0 4px #8b5cf633}
+button{font-weight:700;font-size:.95rem;font-family:inherit;border:0;border-radius:14px;padding:12px 20px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pu),var(--bl));transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #6d4df266}
+button.g{background:#2a2559;border:1px solid var(--bd)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;color:var(--mu)}
+.chip{padding:7px 14px;border-radius:999px;background:#1c1847;border:1px solid var(--bd);font:600 .9rem inherit}
+.chip:hover{background:var(--pu)}
+.grid{display:grid;gap:6px;justify-content:center;margin:16px 0;overflow-x:auto;padding:4px}
+.grid input{width:56px;padding:10px 2px;transition:.3s}
+.grid input.hi{border-color:#c084fc;background:#4c2eb8;box-shadow:0 0 16px #c084fc;transform:scale(1.12)}
+.grid input.nz{border-color:#60a5fa}
+.hint{color:var(--mu);font-size:.85rem;margin:8px 0 0}
+.err{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:#fb718522;border:1px solid var(--er);color:#fecdd3;animation:up .3s}
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.1rem}
+th{background:linear-gradient(135deg,#4c2eb8,#1d4ed8);padding:12px;text-align:center;letter-spacing:.05em}
+td{padding:11px 14px;text-align:center;border-top:1px solid var(--bd);white-space:nowrap}
+tbody tr{animation:up .35s both;transition:.3s}
+tbody tr.cur{background:linear-gradient(90deg,#8b5cf655,#3b82f655);box-shadow:inset 4px 0 0 #c084fc}
+tbody tr.size td{color:#93c5fd;font-weight:800}
+.stp{margin-top:12px;padding:10px 14px;border-radius:12px;background:#120f2e;border-left:5px solid var(--pu);color:#d7d2ff;min-height:44px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.st div{background:#120f2e;border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:center}
+.st small{display:block;color:var(--mu)}.st b{font-size:1.4rem;color:#c4b5fd}
+.verdict{font-weight:800;font-size:1.2rem;margin:8px 0;text-align:center}
+.ok{color:var(--ok)}.no{color:#fbbf24}
+.res,.tp{display:none}
+p,li{color:#d7d2ff;line-height:1.7}ol{padding-left:20px;margin:6px 0}
+code{background:#120f2e;padding:2px 6px;border-radius:6px;color:#c4b5fd}
+</style></head><body><div class="w">
+<h1>SPARSE MATRIX VISUALIZER</h1><p class="sub">Convert a matrix into triplet (row, column, value) form</p>
+
+<section class="card"><h2>🧮 Enter Matrix</h2>
+<div class="row"><label>Rows <input id="r" type="number" min="1" max="8" value="4"></label><label>Columns <input id="c" type="number" min="1" max="8" value="4"></label><button id="mk">CREATE GRID</button></div>
+<div class="grid" id="grid"></div>
+<div class="row"><button id="cv">CONVERT</button><button class="g" id="cl">CLEAR</button><button class="g" id="rs">RESET</button></div>
+<div class="chips"><span>Examples:</span><span id="chips" style="display:contents"></span></div>
+<p class="hint">Type integers in the grid (empty means 0). Row and column numbers start from 0.</p>
+<div class="err" id="er"></div></section>
+
+<section class="card" id="tc" style="display:none"><h2>📋 Step-by-Step Triplet Table</h2>
+<div class="tw"><table><thead><tr><th>Row</th><th>Column</th><th>Value</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="stp" id="sp"></div></section>
+
+<section class="card res" id="rc"><h2>✅ Result</h2>
+<div class="st" id="stats"></div><div class="verdict" id="vd"></div>
+<div class="row"><button id="cp">📋 COPY RESULT</button><button class="g" id="tg">SHOW TRANSPOSE</button></div>
+<div id="ms" style="color:var(--ok);font-weight:700;margin-top:10px"></div></section>
+
+<section class="card tp" id="tpc"><h2>🔄 Transpose in Triplet Form</h2><div class="tw"><table><thead><tr><th>Row</th><th>Column</th><th>Value</th></tr></thead><tbody id="tt"></tbody></table></div></section>
+
+<section class="card"><h2>📚 Algorithm</h2><ol>
+<li>Read the matrix with <code>m</code> rows and <code>n</code> columns.</li>
+<li>Count the non-zero elements. Call this <code>t</code>.</li>
+<li>Write the first row of the table as <code>m, n, t</code>.</li>
+<li>Scan the matrix row by row. For every non-zero element, write its row number, column number and value as a new row of the table.</li>
+<li>Skip every zero element. Stop after the last element is scanned.</li>
+<li>If <code>t</code> is less than half of <code>m × n</code>, the matrix is sparse.</li></ol></section>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const EX=[['Sparse 4×4',4,4,[0,0,3,0,0,0,0,0,5,0,0,0,0,0,0,7]],['Sparse 3×3',3,3,[0,0,0,0,4,0,0,0,0]],['Diagonal 5×5',5,5,[1,0,0,0,0,0,2,0,0,0,0,0,3,0,0,0,0,0,4,0,0,0,0,0,5]],['Dense 3×4',3,4,[1,2,0,3,4,0,5,6,7,8,9,0]]];
+let R=4,C=4,tm=null,T=[];
+function dims(){const r=+$('r').value,c=+$('c').value;if(!Number.isInteger(r)||!Number.isInteger(c)||r<1||c<1||r>8||c>8)throw new Error('Rows and columns must be whole numbers from 1 to 8.');return[r,c]}
+function build(v){[R,C]=dims();const g=$('grid');g.style.gridTemplateColumns=`repeat(${C},56px)`;g.innerHTML='';for(let i=0;i<R*C;i++){const e=document.createElement('input');e.type='number';e.step='1';e.value=v?v[i]:0;g.appendChild(e)}}
+function show(e){const b=$('er');b.textContent=e?'⚠️ '+e:'';b.style.display=e?'block':'none'}
+function hideOut(){clearInterval(tm);['tc','rc','tpc'].forEach(i=>$(i).style.display='none');$('tb').innerHTML='';$('tt').innerHTML='';[...$('grid').children].forEach(x=>x.classList.remove('hi','nz'))}
+function row(tb,a,cls){const tr=document.createElement('tr');if(cls)tr.className=cls;a.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr);return tr}
+function run(){hideOut();show('');const cells=[...$('grid').children];const m=[];
+try{cells.forEach((e,i)=>{const s=e.value.trim(),v=s===''?0:Number(s);if(!Number.isInteger(v))throw new Error(`Cell at row ${Math.floor(i/C)}, column ${i%C} must be an integer.`);m.push(v)})}catch(e){show(e.message);return}
+T=[];m.forEach((v,i)=>{if(v!==0)T.push([Math.floor(i/C),i%C,v,i])});const t=T.length;
+$('tc').style.display='block';const tb=$('tb');let i=-1;
+const step=()=>{tb.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));cells.forEach(x=>x.classList.remove('hi'));
+if(i>=t){clearInterval(tm);finish(m,t);return}
+if(i<0){row(tb,[R,C,t],'size cur');$('sp').textContent=`First row: ${R} rows, ${C} columns and ${t} non-zero element${t==1?'':'s'}. Zeros are skipped.`}
+else{const[r,c,v,k]=T[i];const tr=row(tb,[r,c,v],'cur');cells[k].classList.add('hi','nz');tr.scrollIntoView({block:'nearest'});$('sp').textContent=`Non-zero element ${v} found at row ${r}, column ${c}. Store (${r}, ${c}, ${v}).`}i++};
+step();tm=setInterval(step,1400)}
+function finish(m,t){const n=R*C,z=n-t,sp=t<n/2;$('sp').textContent=t?'All non-zero elements are stored. Scanning is complete.':'The matrix has no non-zero elements, so only the first row is stored.';
+$('stats').innerHTML=[['Total elements',n],['Non-zero',t],['Zeros',z],['Zero percentage',(z/n*100).toFixed(1)+'%'],['Normal storage',n+' cells'],['Triplet storage',3*(t+1)+' cells']].map(a=>`<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join('');
+$('vd').innerHTML=sp?'<span class="ok">✔ SPARSE MATRIX</span> (non-zero elements are less than half)':'<span class="no">✖ NOT A SPARSE MATRIX</span> (non-zero elements are half or more)';
+$('ms').textContent='Conversion completed successfully!';$('rc').style.display='block'}
+$('tg').onclick=()=>{const p=$('tpc');if(p.style.display=='block'){p.style.display='none';$('tg').textContent='SHOW TRANSPOSE';return}
+const tt=$('tt');tt.innerHTML='';row(tt,[C,R,T.length],'size');[...T].sort((a,b)=>a[1]-b[1]||a[0]-b[0]).forEach(e=>row(tt,[e[1],e[0],e[2]]));p.style.display='block';$('tg').textContent='HIDE TRANSPOSE'};
+$('cp').onclick=async()=>{const v=[[R,C,T.length],...T.map(e=>e.slice(0,3))].map(a=>a.join(' ')).join('\n');try{await navigator.clipboard.writeText(v)}catch(e){}$('ms').textContent='Triplet table copied to clipboard!'};
+function clr(){hideOut();show('');build()}
+$('mk').onclick=()=>{hideOut();try{show('');build()}catch(e){show(e.message)}};
+$('cv').onclick=run;$('cl').onclick=clr;$('rs').onclick=()=>{$('r').value=4;$('c').value=4;clr()};
+EX.forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x[0];b.onclick=()=>{hideOut();show('');$('r').value=x[1];$('c').value=x[2];build(x[3])};$('chips').appendChild(b)});
+build();
+</script></body></html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stack Operations Using C – Data Structures</title>
+<style>
+:root{--bg:#0a0818;--panel:#13102a;--line:#2b2552;--text:#e9e6ff;--mut:#9a94c9;--p:#8b5cf6;--b:#3b82f6;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:radial-gradient(900px 500px at 15% -10%,#2a1b66 0,transparent 60%),radial-gradient(800px 500px at 100% 10%,#12306b 0,transparent 55%),var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+header{text-align:center;padding:40px 16px 18px}
+h1{margin:0;font-size:clamp(2rem,6vw,3.6rem);letter-spacing:.12em;font-weight:800;background:linear-gradient(90deg,#a78bfa,#60a5fa,#a78bfa);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:200% center}}
+header p{margin:8px 0 0;color:var(--mut);font-size:1.1rem}
+header small{display:block;margin-top:6px;color:#6f69a3;letter-spacing:.08em}
+main{max-width:1180px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:20px;grid-template-columns:1fr 1fr}
+.card{background:linear-gradient(160deg,rgba(139,92,246,.10),rgba(59,130,246,.06)),var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:0 0 14px;font-size:1.05rem;color:#c4b5fd}
+.wide{grid-column:1/-1}
+.stage{display:flex;justify-content:center;align-items:flex-end;gap:18px;height:360px;position:relative}
+.pointers{position:relative;width:96px;height:340px}
+.ptr{position:absolute;left:0;display:flex;align-items:center;gap:4px;font-weight:700;color:var(--warn);transition:bottom .5s cubic-bezier(.3,1.4,.5,1)}
+.ptr .arr{animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}
+.slots{position:relative;width:200px;height:340px;border:2px solid #4c3fa8;border-top:none;border-radius:0 0 12px 12px;display:flex;flex-direction:column-reverse;padding:5px;gap:5px;background:rgba(10,8,24,.6)}
+.slot{height:60px;border:1px dashed #2f2a5e;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;color:#4a4580;font-size:.8rem}
+.idx{position:absolute;right:-42px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:.8rem}
+.el{position:absolute;inset:0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(135deg,var(--p),var(--b));box-shadow:0 0 18px rgba(139,92,246,.45)}
+.el.in{animation:drop .7s cubic-bezier(.25,1.2,.4,1)}
+@keyframes drop{from{transform:translateY(-420px) scale(.8);opacity:0}60%{opacity:1}}
+.el.hl{animation:pulse .6s ease-in-out 2;outline:3px solid var(--warn)}
+.el.out{animation:gone .7s ease-in forwards}
+@keyframes gone{to{transform:translateY(-420px) rotate(12deg) scale(.7);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 30px var(--warn)}}
+.el.show{animation:glow .7s ease-in-out}
+@keyframes glow{40%{filter:brightness(1.6);transform:scale(1.07);box-shadow:0 0 30px #93c5fd}}
+.label{position:absolute;bottom:-26px;width:100%;text-align:center;color:var(--mut);font-size:.8rem;left:0}
+.stagewrap{padding-bottom:28px}
+.note{color:var(--mut);font-size:.85rem;text-align:center;margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input{flex:1;min-width:120px;background:#0c0a1e;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font-size:1rem}
+input:focus-visible,button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.hint{color:var(--mut);font-size:.85rem;margin:-4px 0 14px}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:700;color:#fff;cursor:pointer;transition:transform .15s,box-shadow .2s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(99,102,241,.45)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.push{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+.pop{background:linear-gradient(135deg,#4f46e5,#2563eb)}
+.disp{background:linear-gradient(135deg,#2563eb,#0ea5e9)}
+.peek{background:linear-gradient(135deg,#0ea5e9,#8b5cf6)}
+.exit{background:linear-gradient(135deg,#6d28d9,#be185d);grid-column:1/-1}
+.ops{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.msg{min-height:64px;border-radius:12px;padding:14px;margin-top:14px;background:#0c0a1e;border:1px solid var(--line);color:var(--mut)}
+.msg.ok{border-color:var(--ok);color:var(--ok);animation:pop .4s}
+.msg.err{border-color:var(--bad);color:var(--bad);background:rgba(251,113,133,.08);animation:shake .5s}
+.msg.info{border-color:#60a5fa;color:#bfdbfe;animation:pop .4s}
+@keyframes pop{from{transform:scale(.96);opacity:.4}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.disptxt{margin-top:8px;font-weight:700;word-break:break-word;max-height:140px;overflow:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#0c0a1e;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.4rem;margin-top:4px;word-break:break-word}
+.stat span{color:var(--mut);font-size:.85rem}
+.EMPTY{color:var(--mut)}.PARTIAL{color:var(--warn)}.FULL{color:var(--bad)}
+.hist{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.hist li{background:#0c0a1e;border:1px solid var(--line);border-left:3px solid #60a5fa;border-radius:8px;padding:8px 12px;font-size:.9rem;animation:pop .3s}
+.hist li.ok{border-left-color:var(--ok)}.hist li.err{border-left-color:var(--bad)}.hist li.none{color:var(--mut);border-left-color:var(--line)}
+.hist time{color:var(--mut);margin-right:10px;font-size:.8rem}
+.clr{float:right;padding:4px 12px;font-size:.8rem;background:#2b2552}
+pre{margin:0;background:#0a0818;border:1px solid var(--line);border-radius:12px;padding:12px 0;overflow-x:auto;font:13px/1.65 "Cascadia Code",Consolas,Menlo,monospace}
+.ln{display:block;padding:0 16px 0 12px;border-left:3px solid transparent;white-space:pre;transition:background .3s,border-color .3s;color:#cfcaff}
+.ln.on{background:rgba(251,191,36,.16);border-left-color:var(--warn);color:#fff}
+.k{color:#c4b5fd}.s{color:#86efac}.c{color:#6f69a3}.f{color:#fcd34d}
+.done{position:fixed;inset:0;background:rgba(6,4,18,.9);display:none;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center}
+.done.show{display:flex;animation:pop .5s}
+.done div{max-width:480px}
+.done h2{font-size:clamp(1.6rem,5vw,2.4rem);margin:0 0 20px;background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:860px){main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.slots{width:160px}.stage{gap:6px}.pointers{width:78px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>STACK VISUALIZER</h1>
+  <p>Understand Stack Operations Using C</p>
+  <small>STACK OPERATIONS USING C – DATA STRUCTURES</small>
+</header>
+<main>
+  <section class="card" aria-label="Stack">
+    <h2 id="stTitle">Stack (set size n, LIFO)</h2>
+    <div class="stagewrap"><div class="stage">
+      <div class="pointers" id="ptrs"></div>
+      <div class="slots" id="slots"><div class="label" id="lbl"></div></div>
+    </div>
+    <div class="note" id="vnote"></div></div>
+  </section>
+
+  <section class="card" aria-label="Operations">
+    <h2>Operations</h2>
+    <div class="row"><input id="size" value="5" type="text" inputmode="numeric" maxlength="8" placeholder="Stack size n (e.g. 5 or 100000)" aria-label="Stack size n"><button class="disp" id="bSize">SET SIZE</button></div>
+    <div class="row"><input id="val" type="text" maxlength="12" placeholder="Enter element (e.g. 25)" aria-label="Element to push"></div>
+    <div class="hint">Tip: to insert many at once, type a range like 1..100000 or a list like 4, 8, 15.</div>
+    <div class="ops">
+      <button class="push" id="bPush">PUSH</button>
+      <button class="pop" id="bPop">POP</button>
+      <button class="disp" id="bDisp">DISPLAY</button>
+      <button class="peek" id="bPeek">PEEK</button>
+      <button class="exit" id="bExit">EXIT</button>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite">Stack size is 5 by default (change it above if you like). Enter an element and click PUSH to begin.</div>
+    <div class="disptxt" id="dtxt"></div>
+  </section>
+
+  <section class="card wide" aria-label="Status">
+    <h2>Stack status</h2>
+    <div class="stats">
+      <div class="stat"><span>TOP position</span><b id="sTop">-1</b></div>
+      <div class="stat"><span>Elements</span><b id="sCnt">0</b></div>
+      <div class="stat"><span>Max capacity</span><b id="sMax">–</b></div>
+      <div class="stat"><span>Status</span><b id="sStat" class="EMPTY">EMPTY</b></div>
+    </div>
+  </section>
+
+  <section class="card wide" aria-label="History">
+    <h2>History of operations <button class="clr" id="bClr">Clear history</button></h2>
+    <ol class="hist" id="hist"><li class="none">No operations yet.</li></ol>
+  </section>
+
+  <section class="card wide" aria-label="C program">
+    <h2>C program: stack using an array of size n</h2>
+    <pre id="code"></pre>
+  </section>
+</main>
+
+<div class="done" id="done"><div>
+  <h2>Thank you! Stack operations completed.</h2>
+  <button class="push" id="bRestart">Restart visualization</button>
+</div></div>
+
+<script>
+const VIS=5, $=id=>document.getElementById(id);
+let stack=[], cap=5, sized=true, busy=false, hlTimer;
+const fmt=n=>n.toLocaleString('en-IN');
+const slotsEl=$('slots'), ptrs=$('ptrs'), msg=$('msg'), dtxt=$('dtxt');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---- C source (tag = which website action highlights the line) ---- */
+const SRC=[
+["#include <stdio.h>"],["#include <stdlib.h>"],[""],
+["int *stack;             // array of size n, created at run time"],
+["int top = -1;"],
+["int n;                  // stack size entered by the user"],
+[""],
+["void push(int x) {","push"],
+["    if (top == n - 1) {","pushFull"],
+["        printf(\"STACK OVERFLOW\\n\");","pushFull"],
+["        return;","pushFull"],
+["    }","push"],
+["    top++;","pushOk"],
+["    stack[top] = x;","pushOk"],
+["    printf(\"%d pushed\\n\", x);","pushOk"],
+["}","push"],
+[""],
+["void pop() {","pop"],
+["    if (top == -1) {","popEmpty"],
+["        printf(\"STACK UNDERFLOW\\n\");","popEmpty"],
+["        return;","popEmpty"],
+["    }","pop"],
+["    printf(\"%d popped\\n\", stack[top]);","popOk"],
+["    top--;","popOk"],
+["}","pop"],
+[""],
+["void display() {","disp"],
+["    if (top == -1) {","dispEmpty"],
+["        printf(\"Stack is empty\\n\");","dispEmpty"],
+["        return;","dispEmpty"],
+["    }","disp"],
+["    for (int i = top; i >= 0; i--)","dispOk"],
+["        printf(\"%d\\n\", stack[i]);","dispOk"],
+["}","disp"],
+[""],
+["int peek() {","peek"],
+["    if (top == -1) {","peekEmpty"],
+["        printf(\"Stack is empty\\n\");","peekEmpty"],
+["        return -1;","peekEmpty"],
+["    }","peek"],
+["    return stack[top];","peekOk"],
+["}","peek"],
+[""],
+["int main() {","main"],
+["    int choice, x;","main"],
+["    printf(\"Enter stack size n: \");","main"],
+["    scanf(\"%d\", &n);","main"],
+["    stack = malloc(n * sizeof(int));","main"],
+["    while (1) {","main"],
+["        printf(\"1.PUSH 2.POP 3.DISPLAY 4.PEEK 5.EXIT\\n\");","main"],
+["        scanf(\"%d\", &choice);","main"],
+["        switch (choice) {","main"],
+["            case 1: scanf(\"%d\", &x); push(x); break;","mPush"],
+["            case 2: pop(); break;","mPop"],
+["            case 3: display(); break;","mDisp"],
+["            case 4: printf(\"TOP = %d\\n\", peek()); break;","mPeek"],
+["            case 5: free(stack); printf(\"Thank you!\\n\"); return 0;","mExit"],
+["            default: printf(\"Invalid choice\\n\");","main"],
+["        }","main"],
+["    }","main"],
+["}","main"]
+];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function colour(t){
+  const re=/(\/\/.*)|("(?:[^"\\]|\\.)*")|(#\w+)|\b(int|void|if|while|for|return|break|case|switch|default|NULL|sizeof)\b|\b([a-z_]\w*)(?=\()/g;
+  let out='',last=0,m;
+  while((m=re.exec(t))){out+=esc(t.slice(last,m.index));
+    out+=`<span class="${m[1]?'c':m[2]?'s':(m[3]||m[4])?'k':'f'}">${esc(m[0])}</span>`;last=re.lastIndex}
+  return out+esc(t.slice(last));
+}
+$('code').innerHTML=SRC.map(([t,g])=>`<span class="ln" data-t="${g||''}">${colour(t)||' '}</span>`).join('');
+function hlCode(tags){
+  clearTimeout(hlTimer);
+  document.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',tags.includes(l.dataset.t)));
+  hlTimer=setTimeout(()=>document.querySelectorAll('.ln.on').forEach(l=>l.classList.remove('on')),4500);
+}
+
+/* ---- visualisation: shows the top 5 elements; the rest are counted below ---- */
+for(let p=0;p<VIS;p++){
+  const s=document.createElement('div'); s.className='slot'; s.id='slot'+p;
+  s.innerHTML='<span class="ph">empty</span><span class="idx"></span>';
+  slotsEl.insertBefore(s,$('lbl'));
+}
+const topSlot=()=>Math.min(stack.length,VIS)-1;
+const elAt=p=>$('slot'+p).querySelector('.el');
+function render(animateTop){
+  const n=stack.length, base=Math.max(0,n-VIS);
+  for(let p=0;p<VIS;p++){
+    const s=$('slot'+p), old=s.querySelector('.el'); if(old) old.remove();
+    const i=base+p, ph=s.querySelector('.ph'), ix=s.querySelector('.idx');
+    if(i<n){
+      ph.style.display='none'; ix.textContent='['+i+']';
+      const e=document.createElement('div'); e.className='el'+(animateTop&&i===n-1?' in':'');
+      e.textContent=stack[i]; e.style.fontSize=String(stack[i]).length>6?'1rem':'1.5rem';
+      s.appendChild(e);
+    } else {ph.style.display=''; ix.textContent='';}
+  }
+  $('lbl').textContent=base>0?`⋮ ${fmt(base)} more below`:'BOTTOM (index 0)';
+  $('vnote').textContent=n>VIS?`Showing the top ${VIS} of ${fmt(n)} elements`:'';
+  const t=topSlot();
+  ptrs.innerHTML=`<div class="ptr" style="bottom:${t<0?-4:5+t*65+18}px"><span class="arr">▶</span>TOP=${fmt(n-1)}</div>`;
+  $('sTop').textContent=fmt(n-1); $('sCnt').textContent=fmt(n);
+  const st=$('sStat'), k=!n?'EMPTY':n===cap?'FULL':'PARTIAL';
+  st.textContent=!n?'EMPTY':n===cap?'FULL':'PARTIALLY FILLED'; st.className=k;
+  $('sMax').textContent=sized?fmt(cap):'–';
+  $('stTitle').textContent=sized?`Stack (size n = ${fmt(cap)}, LIFO)`:'Stack (set size n, LIFO)';
+}
+function say(text,type){
+  msg.className='msg '+type; msg.textContent=text;
+  if(/^(Please enter|That range|Enter a whole|Enter the stack|Stack size is)/.test(text)) return;
+  const h=$('hist'), none=h.querySelector('.none'); if(none) none.remove();
+  const li=document.createElement('li'); li.className=type;
+  li.innerHTML='<time>'+new Date().toLocaleTimeString()+'</time>'; li.append(text);
+  h.prepend(li); while(h.children.length>200) h.lastChild.remove();
+}
+function setBusy(b){busy=b;['bPush','bPop','bDisp','bPeek'].forEach(i=>$(i).disabled=b||!sized);$('bExit').disabled=b;$('bSize').disabled=b}
+function setSize(){
+  if(busy) return;
+  const raw=$('size').value.trim(), n=Number(raw);
+  if(!/^\d+$/.test(raw)||n<1||n>1e7){say('Enter a whole number from 1 to 1,00,00,000 for the stack size n.','info');$('size').focus();return}
+  cap=n; sized=true; stack=[]; dtxt.textContent=''; $('val').value='';
+  render(); setBusy(false);
+  say(`Stack size set to n = ${fmt(n)}. The stack is empty. You can PUSH now.`,'ok');
+  $('val').focus();
+}
+
+function parseInput(s){
+  const r=s.match(/^(-?\d+)\s*\.\.\s*(-?\d+)$/);
+  if(r){
+    const a=+r[1], b=+r[2], n=Math.abs(b-a)+1, d=a<=b?1:-1;
+    if(n>5e6) return null;
+    const arr=new Array(n); for(let i=0;i<n;i++) arr[i]=String(a+i*d); return arr;
+  }
+  return s.split(/[\s,]+/).filter(Boolean);
+}
+async function push(){
+  if(busy) return;
+  const raw=$('val').value.trim(); dtxt.textContent='';
+  if(!raw){say('Please enter an element to push.','info');$('val').focus();return}
+  const vals=parseInput(raw);
+  if(!vals){say('That range is too large for one push (max 50,00,000). Push it in parts.','info');return}
+  setBusy(true);
+  const room=cap-stack.length;
+  if(room<=0){
+    hlCode(['mPush','push','pushFull']);
+    say('STACK OVERFLOW – Cannot insert element. Stack is full!','err');
+    await wait(600); setBusy(false); return;
+  }
+  const ins=vals.slice(0,room), left=vals.length-ins.length;
+  for(const v of ins) stack.push(v);
+  hlCode(['mPush','push',left?'pushFull':'','pushOk']);
+  render(true); await wait(750);
+  const t=stack.length-1;
+  if(left) say(`STACK OVERFLOW – Cannot insert element. Stack is full! (${fmt(ins.length)} inserted, ${fmt(left)} not inserted.) TOP is now ${fmt(t)}.`,'err');
+  else say((ins.length===1?`SUCCESS – ${ins[0]} pushed onto the stack.`:`SUCCESS – ${fmt(ins.length)} elements pushed (last: ${ins[ins.length-1]}).`)+` TOP is now ${fmt(t)}.`,'ok');
+  $('val').value=''; $('val').focus(); setBusy(false);
+}
+async function pop(){
+  if(busy) return;
+  dtxt.textContent=''; setBusy(true);
+  if(!stack.length){
+    hlCode(['mPop','pop','popEmpty']);
+    say('STACK UNDERFLOW – Cannot delete element. Stack is empty!','err');
+    await wait(600); setBusy(false); return;
+  }
+  hlCode(['mPop','pop','popOk']);
+  const e=elAt(topSlot()), v=stack[stack.length-1];
+  e.classList.add('hl'); await wait(1200);
+  e.className='el out'; await wait(700);
+  stack.pop(); render();
+  say(`Deleted element: ${v}. TOP is now ${fmt(stack.length-1)}.`,'ok');
+  setBusy(false);
+}
+async function display(){
+  if(busy) return;
+  setBusy(true);
+  if(!stack.length){
+    hlCode(['mDisp','disp','dispEmpty']);
+    dtxt.textContent=''; say('Stack is empty','info'); await wait(400); setBusy(false); return;
+  }
+  hlCode(['mDisp','disp','dispOk']);
+  const n=stack.length;
+  say(`Stack elements from TOP to BOTTOM (${fmt(n)} total):`,'info');
+  const shown=Math.min(n,50), out=[];
+  for(let k=0;k<shown;k++) out.push(stack[n-1-k]);
+  dtxt.textContent='TOP → '+out.join(' → ')+(n>shown?` → … and ${fmt(n-shown)} more … ← BOTTOM`:' ← BOTTOM');
+  for(let p=topSlot();p>=0;p--){
+    const e=elAt(p); e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+    await wait(550); e.classList.remove('show');
+  }
+  setBusy(false);
+}
+async function peek(){
+  if(busy) return;
+  dtxt.textContent=''; setBusy(true);
+  if(!stack.length){
+    hlCode(['mPeek','peek','peekEmpty']);
+    say('Stack is empty – there is no TOP element to peek.','err');
+    await wait(600); setBusy(false); return;
+  }
+  hlCode(['mPeek','peek','peekOk']);
+  const e=elAt(topSlot());
+  e.classList.remove('hl'); void e.offsetWidth; e.classList.add('hl');
+  say(`PEEK – TOP element is ${stack[stack.length-1]} (at index ${fmt(stack.length-1)}). It was not removed.`,'info');
+  await wait(1300); e.classList.remove('hl'); setBusy(false);
+}
+function exit(){
+  if(busy) return;
+  hlCode(['mExit']);
+  say('EXIT – Thank you! Stack operations completed.','info');
+  $('done').classList.add('show'); $('bRestart').focus();
+}
+function restart(){
+  stack=[]; render();
+  dtxt.textContent=''; $('val').value='';
+  $('done').classList.remove('show');
+  say('Stack reset. Enter an element and click PUSH to begin.','info');
+  document.querySelectorAll('.ln.on').forEach(l=>l.classList.remove('on'));
+  setBusy(false);
+}
+$('bPush').onclick=push; $('bPop').onclick=pop; $('bDisp').onclick=display; $('bPeek').onclick=peek; $('bExit').onclick=exit; $('bRestart').onclick=restart;
+$('val').addEventListener('keydown',e=>{if(e.key==='Enter')push()});
+$('bSize').onclick=setSize;
+$('bClr').onclick=()=>{$('hist').innerHTML='<li class="none">No operations yet.</li>'};
+$('size').addEventListener('keydown',e=>{if(e.key==='Enter')setSize()});
+render(); setBusy(false);
+</script>
+</body>
+</html>

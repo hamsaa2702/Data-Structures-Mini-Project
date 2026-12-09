@@ -8,18 +8,18 @@
 
 ## Live Visualization Links
 
-All eight visualization modules are unified under the central portal (`index.html`) and structured cleanly for **GitHub Pages** (`https://hamsaa2702.github.io/Data-Structures-Mini-Project/`) as well as offline local use:
+All eight visualization modules are launched from the central portal (`index.html`). The portal is published with **GitHub Pages** at `https://hamsaa2702.github.io/Data-Structures-Mini-Project/`. Each visualizer is hosted on its own Netlify site. The same modules also run offline from this repository.
 
-| # | Module | Category | GitHub Pages Path | Local Path |
+| # | Module | Category | Live Visualizer | Local Path |
 |---|---|---|---|---|
-| 1 | **Singly Linked List Visualizer** | Linear Data Structures | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/SINGLY%20LINKED%20LIST/) | [`./SINGLY LINKED LIST/index.html`](./SINGLY%20LINKED%20LIST/index.html) |
-| 2 | **Circular Linked List Visualizer** | Linear Data Structures | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/CIRCULAR%20LINKED%20LIST/) | [`./CIRCULAR LINKED LIST/index.html`](./CIRCULAR%20LINKED%20LIST/index.html) |
-| 3 | **Stack Visualizer** | Linear Data Structures | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/STACK/) | [`./STACK/index.html`](./STACK/index.html) |
-| 4 | **Queue Visualizer** | Linear Data Structures | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/QUEUE/) | [`./QUEUE/index.html`](./QUEUE/index.html) |
-| 5 | **Sparse Matrix Visualizer** | Matrix Representation | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/SPARSE%20MATRIX/) | [`./SPARSE%20MATRIX/index.html`](./SPARSE%20MATRIX/index.html) |
-| 6 | **Binary Tree & BST Visualizer** | Non-Linear Data Structures | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/BT%20-%20BST/) | [`./BT%20-%20BST/index.html`](./BT%20-%20BST/index.html) |
-| 7 | **AVL Tree Visualizer** | Tree Algorithms | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/AVL/) | [`./AVL/index.html`](./AVL/index.html) |
-| 8 | **Tower of Hanoi Visualizer** | Recursive Algorithms | [Launch Visualizer](https://hamsaa2702.github.io/Data-Structures-Mini-Project/TOWER%20OF%20HANOI/) | [`./TOWER%20OF%20HANOI/index.html`](./TOWER%20OF%20HANOI/index.html) |
+| 1 | **Singly Linked List Visualizer** | Linear Data Structures | [Launch Visualizer](https://singlyll-ds-1ga25ai013.netlify.app) | [`./SINGLY LINKED LIST/index.html`](./SINGLY%20LINKED%20LIST/index.html) |
+| 2 | **Circular Linked List Visualizer** | Linear Data Structures | [Launch Visualizer](https://circularll-ds-1ga25ai013.netlify.app) | [`./CIRCULAR LINKED LIST/index.html`](./CIRCULAR%20LINKED%20LIST/index.html) |
+| 3 | **Stack Visualizer** | Linear Data Structures | [Launch Visualizer](https://stack-ds-1ga25ai013.netlify.app) | [`./STACK/index.html`](./STACK/index.html) |
+| 4 | **Queue Visualizer** | Linear Data Structures | [Launch Visualizer](https://queue-ds-1ga25ai013.netlify.app) | [`./QUEUE/index.html`](./QUEUE/index.html) |
+| 5 | **Sparse Matrix Visualizer** | Matrix Representation | [Launch Visualizer](https://sparsematrix-ds-1ga25ai013.netlify.app) | [`./SPARSE MATRIX/index.html`](./SPARSE%20MATRIX/index.html) |
+| 6 | **Binary Tree & BST Visualizer** | Non-Linear Data Structures | [Launch Visualizer](https://bt-bst-ds-1ga25ai013.netlify.app) | [`./BT - BST/index.html`](./BT%20-%20BST/index.html) |
+| 7 | **AVL Tree Visualizer** | Tree Algorithms | [Launch Visualizer](https://avl-ds-1ga25ai013.netlify.app) | [`./AVL/index.html`](./AVL/index.html) |
+| 8 | **Tower of Hanoi Visualizer** | Recursive Algorithms | [Launch Visualizer](https://towerofhanoi-ds-1ga25ai013.netlify.app) | [`./TOWER OF HANOI/index.html`](./TOWER%20OF%20HANOI/index.html) |
 
 ---
 
@@ -188,14 +188,10 @@ Data-Structures-Mini-Project/
 ## Deployment Instructions
 
 ### GitHub Pages
-1. Commit and push this repository to GitHub (`main` branch).
-2. Open **Settings → Pages** in `hamsaa2702/Data-Structures-Mini-Project`.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, and click **Save**.
-4. Your live site will be published at `https://hamsaa2702.github.io/Data-Structures-Mini-Project/`.
+Pushing to `main` runs `.github/workflows/deploy-pages.yml`, which publishes the repository root (no build step) to `https://hamsaa2702.github.io/Data-Structures-Mini-Project/`. `.nojekyll` is present so GitHub does not run Jekyll over the static files. The portal is a multi-page static site, so it does not need a single-page-app fallback.
 
-### Netlify
-1. Import the repository or drag and drop the project folder to Netlify.
-2. Leave **Build command** empty and set **Publish directory** to `.` (repository root).
+### Netlify visualizers
+Each module is already deployed as its own site. Those projects are separate from this portal repository. Publish directory for a single module is that module’s folder (it contains its own `index.html`). There is no shared build output directory.
 
 ---
 

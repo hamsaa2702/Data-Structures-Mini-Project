@@ -111,4 +111,12 @@ build();
   @media (max-width:600px){.dsa-hub-back{padding:6px 11px;font-size:12px}}
 </style>
 <a href="../index.html" class="dsa-hub-back" title="Return to DSA Visualizations Portal">← DSA Hub</a>
+<script>
+  (function () {
+    var back = document.querySelector(".dsa-hub-back");
+    if (back && /(^|\.)netlify\.app$/i.test(location.hostname)) {
+      back.href = "https://hamsaa2702.github.io/Data-Structures-Mini-Project/";
+    }
+  })();
+</script>
 </body></html>

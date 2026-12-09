@@ -177,8 +177,12 @@
 
   NS.getStats = function () {
     var modules = NS.MODULES;
-    var uniqueCategories = new Set(modules.map(function (m) { return m.category; }));
-    var deployedCount = modules.filter(function (m) { return m.deploymentType === 'netlify'; }).length;
+    var uniqueCategories = new Set(modules.map(function (m) {
+      return m.category;
+    }));
+    var deployedCount = modules.filter(function (m) {
+      return m.deploymentType === 'netlify';
+    }).length;
     return {
       totalModules: modules.length,
       totalCategories: uniqueCategories.size,
@@ -186,4 +190,5 @@
       frontendOnlyPercent: 100
     };
   };
+
 })(window);

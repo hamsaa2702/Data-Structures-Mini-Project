@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Queue Data Structure Visualizer</title>
+<style>
+:root{--bg:#0a1030;--card:#121a45;--ln:#2a3678;--tx:#e6ebff;--mu:#8e9ad0;--cy:#22d3ee;--bl:#3b82f6;--pu:#a855f7;--ok:#34d399;--er:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1b2a7a55,transparent 45%),radial-gradient(circle at 90% 10%,#7c3aed44,transparent 40%),var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif;min-height:100vh;padding:16px}
+h1{margin:0;text-align:center;font-size:clamp(22px,4vw,38px);background:linear-gradient(90deg,var(--cy),var(--bl),var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1px}
+.sub{text-align:center;color:var(--mu);margin:4px 0 2px}.proj{text-align:center;color:var(--mu);font-size:12px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:11px 22px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;font-weight:700;cursor:pointer;transition:.25s}
+.tab.on{background:linear-gradient(90deg,var(--bl),var(--pu));border-color:transparent;box-shadow:0 0 18px #7c3aed77;transform:translateY(-2px)}
+.panel{display:none;max-width:1250px;margin:auto;animation:fade .4s}.panel.on{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,#141d4d,#0e1538);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px;min-width:0}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;color:var(--cy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+input,select{background:#0a1030;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:9px 10px;width:120px;font-size:14px}input:focus{outline:2px solid var(--cy)}
+button.b{border:0;border-radius:8px;padding:10px 16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--bl),var(--pu));transition:.2s}
+button.b:hover{filter:brightness(1.2);transform:translateY(-1px)}button.b.on{outline:3px solid var(--cy);box-shadow:0 0 16px var(--cy)}
+button.g{background:linear-gradient(90deg,#0891b2,var(--bl))}button.r{background:linear-gradient(90deg,#be123c,#7c3aed)}
+.msg{min-height:42px;padding:10px 12px;border-radius:8px;font-weight:600;border:1px solid var(--ln);color:var(--mu)}.msg.ok{color:var(--ok);border-color:var(--ok);background:#34d39914}.msg.er{color:var(--er);border-color:var(--er);background:#f8717114;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.viz{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 4px;min-height:110px}.viz.circ{display:block;margin:auto}
+.box{width:70px;height:80px;border:2px solid var(--ln);border-radius:10px;background:#0a1030;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px;font-size:11px;color:var(--mu);transition:.3s}
+.viz.circ .box{position:absolute;height:auto;justify-content:center;border-radius:50%}
+.box b{font-size:17px;color:var(--tx)}.box.full{background:linear-gradient(160deg,#1d4ed8aa,#7c3aedaa);border-color:var(--cy)}
+.box.f{border-color:var(--ok)}.box.r{border-color:var(--pu)}.box .t{color:var(--cy);font-weight:700;font-size:10px;min-height:12px}
+.box.top{box-shadow:0 0 14px #fbbf24;border-color:#fbbf24}
+.enter{animation:enter .7s}.leave{animation:leave .6s forwards}.hl{animation:hl .45s;box-shadow:0 0 22px var(--cy);transform:scale(1.12)}
+@keyframes enter{from{transform:translateY(-70px) scale(.3);opacity:0}60%{transform:scale(1.2)}}@keyframes leave{to{transform:translateX(90px) scale(.2);opacity:0}}@keyframes hl{from{background:var(--cy)}}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mu);font-size:12px;width:120px}
+.inc{height:34px;text-align:center}.chip{display:inline-block;padding:5px 14px;border-radius:20px;background:linear-gradient(90deg,var(--cy),var(--pu));font-weight:700;animation:enter .6s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.st{background:#0a1030;border:1px solid var(--ln);border-radius:8px;padding:8px;text-align:center}.st small{display:block;color:var(--mu);font-size:10px;letter-spacing:1px}.st span{font-size:18px;font-weight:700}
+.hist{max-height:190px;overflow:auto;font-size:13px;margin:0;padding-left:18px;color:var(--mu)}.hist li{margin-bottom:3px}
+pre.code{margin:0;overflow:auto;max-height:520px;background:#070b22;border-radius:10px;padding:8px 0;font:12.5px/1.55 Consolas,monospace}
+pre.code span{display:block;padding:0 12px;white-space:pre;border-left:3px solid transparent}pre.code span.on{background:#22d3ee26;border-left-color:var(--cy);color:#fff}
+.note{font-size:12px;color:var(--mu);margin-top:6px}
+</style></head><body>
+<h1>QUEUE DATA STRUCTURE VISUALIZER</h1><p class="sub">Explore and Understand Different Types of Queues</p><p class="proj">QUEUE OPERATIONS USING C – DATA STRUCTURES</p>
+<div class="tabs"><button class="tab on" data-k="o">ORDINARY QUEUE</button><button class="tab" data-k="c">CIRCULAR QUEUE</button><button class="tab" data-k="p">PRIORITY QUEUE</button></div>
+<div id="app"></div>
+<script>
+const C={o:String.raw`#include <stdio.h>
+#define MAX 5            /* maximum capacity */
+int q[MAX], front = -1, rear = -1;
+
+void enqueue(int x) {
+§ovf§    if (rear == MAX - 1) {
+§ovf§        printf("QUEUE OVERFLOW - Queue is full!\n");
+§ovf§        return;
+§ovf§    }
+§enq§    if (front == -1) front = 0;
+§enq§    q[++rear] = x;
+§enq§    printf("%d inserted\n", x);
+}
+void dequeue() {
+§und§    if (front == -1) {
+§und§        printf("QUEUE UNDERFLOW - Queue is empty!\n");
+§und§        return;
+§und§    }
+§deq§    printf("Deleted: %d\n", q[front]);
+§deq§    if (front == rear) front = rear = -1;
+§deq§    else front++;
+}
+void display() {
+§und§    if (front == -1) { printf("Queue is empty\n"); return; }
+§dsp§    for (int i = front; i <= rear; i++)
+§dsp§        printf("%d ", q[i]);
+§dsp§    printf("\n");
+}
+int main() {
+    int ch, x;
+    while (1) {
+        printf("1.NQ 2.DQ 3.Display 4.Exit: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: printf("Value: "); scanf("%d", &x); enqueue(x); break;
+            case 2: dequeue(); break;
+            case 3: display(); break;
+§ex§            case 4: printf("Exiting...\n"); return 0;
+            default: printf("Invalid choice\n");
+        }
+    }
+}`,c:String.raw`#include <stdio.h>
+#define MAX 5            /* maximum capacity */
+int q[MAX], front = 0, rear = -1, count = 0;
+
+void enqueue(int x) {
+§ovf§    if (count == MAX) {
+§ovf§        printf("CIRCULAR QUEUE OVERFLOW - Queue is full!\n");
+§ovf§        return;
+§ovf§    }
+§enq§    rear = (rear + 1) % MAX;     /* wrap around */
+§enq§    q[rear] = x;
+§enq§    count++;
+§enq§    printf("%d inserted\n", x);
+}
+void dequeue() {
+§und§    if (count == 0) {
+§und§        printf("CIRCULAR QUEUE UNDERFLOW - Queue is empty!\n");
+§und§        return;
+§und§    }
+§deq§    printf("Deleted: %d\n", q[front]);
+§deq§    front = (front + 1) % MAX;
+§deq§    count--;
+}
+void display() {
+§und§    if (count == 0) { printf("Queue is empty\n"); return; }
+§dsp§    int j = front;
+§dsp§    for (int i = 0; i < count; i++) {
+§dsp§        printf("%d ", q[j]);
+§dsp§        j = (j + 1) % MAX;
+§dsp§    }
+§dsp§    printf("\n");
+}
+int main() {
+    int ch, x;
+    while (1) {
+        printf("1.NQ 2.DQ 3.Display 4.Exit: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: printf("Value: "); scanf("%d", &x); enqueue(x); break;
+            case 2: dequeue(); break;
+            case 3: display(); break;
+§ex§            case 4: printf("Exiting...\n"); return 0;
+            default: printf("Invalid choice\n");
+        }
+    }
+}`,p:String.raw`#include <stdio.h>
+#define MAX 5            /* maximum capacity */
+#define ASCENDING 1   /* 1: smaller number = higher priority, 0: larger number = higher priority */
+struct Item { int val, pri; };
+struct Item q[MAX];
+int n = 0;
+
+int higher(int a, int b) { return ASCENDING ? a < b : a > b; }   /* does a outrank b? */
+
+void enqueue(int x, int p) {
+§ovf§    if (n == MAX) {
+§ovf§        printf("PRIORITY QUEUE OVERFLOW - Queue is full!\n");
+§ovf§        return;
+§ovf§    }
+§enq§    int i = n - 1;
+§enq§    while (i >= 0 && higher(p, q[i].pri)) {   /* equal pri stays behind: FIFO */
+§enq§        q[i + 1] = q[i];
+§enq§        i--;
+§enq§    }
+§enq§    q[i + 1].val = x; q[i + 1].pri = p;
+§enq§    n++;
+}
+void dequeue() {
+§und§    if (n == 0) {
+§und§        printf("PRIORITY QUEUE UNDERFLOW - Queue is empty!\n");
+§und§        return;
+§und§    }
+§deq§    printf("Deleted: %d (priority %d)\n", q[0].val, q[0].pri);
+§deq§    for (int i = 0; i < n - 1; i++)
+§deq§        q[i] = q[i + 1];
+§deq§    n--;
+}
+void display() {
+§und§    if (n == 0) { printf("Queue is empty\n"); return; }
+§dsp§    for (int i = 0; i < n; i++)
+§dsp§        printf("(%d, P%d) ", q[i].val, q[i].pri);
+§dsp§    printf("\n");
+}
+int main() {
+    int ch, x, p;
+    while (1) {
+        printf("1.NQ 2.DQ 3.Display 4.Exit: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: printf("Value, Priority: "); scanf("%d %d", &x, &p); enqueue(x, p); break;
+            case 2: dequeue(); break;
+            case 3: display(); break;
+§ex§            case 4: printf("Exiting...\n"); return 0;
+            default: printf("Invalid choice\n");
+        }
+    }
+}`};
+const NM={o:'ORDINARY QUEUE',c:'CIRCULAR QUEUE',p:'PRIORITY QUEUE'},PF={o:'QUEUE',c:'CIRCULAR QUEUE',p:'PRIORITY QUEUE'};
+const S={},$=s=>document.querySelector(s),w=ms=>new Promise(r=>setTimeout(r,ms));
+function init(k,cap=5){S[k]={cap,a:k=='p'?[]:Array(cap).fill(null),f:k=='c'?0:-1,r:-1,n:0,h:[],b:0,x:0,asc:1}}
+['o','c','p'].forEach(k=>init(k));
+const cnt=k=>{const s=S[k];return k=='o'?(s.f<0?0:s.r-s.f+1):k=='c'?s.n:s.a.length};
+const ptrs=k=>{const s=S[k],n=cnt(k);if(!n)return[-1,-1];return k=='o'?[s.f,s.r]:k=='c'?[s.f,s.r]:[0,n-1]};
+const full=k=>{const s=S[k];return k=='o'?s.r==s.cap-1:cnt(k)==s.cap};
+const rem=k=>{const s=S[k];return k=='o'?s.cap-(s.r+1):s.cap-cnt(k)};
+const order=k=>{const s=S[k],n=cnt(k);return Array.from({length:n},(_,i)=>k=='c'?(s.f+i)%s.cap:k=='o'?s.f+i:i)};
+const val=(k,it)=>k=='p'?it.v:it;
+const app=$('#app');
+['o','c','p'].forEach(k=>{const d=document.createElement('div');d.className='panel'+(k=='o'?' on':'');d.id='P'+k;
+d.innerHTML=`<div class="grid"><div>
+<div class="card"><h3>${NM[k]} – VISUALIZATION</h3><div class="inc" id="inc${k}"></div><div class="viz" id="viz${k}"></div>
+<div class="note">Legend: <span style="color:var(--ok)">green = FRONT</span> · <span style="color:var(--pu)">purple = REAR</span>${k=='p'?' · <span style="color:#fbbf24">gold = highest priority</span>':''}</div></div>
+<div class="card"><h3>OPERATIONS</h3>${k=='p'?`<div class="row"><b>PRIORITY ORDER:</b><select id="ord" style="width:auto;max-width:100%"><option value="1">ASCENDING – smaller number = higher priority (1 first)</option><option value="0">DESCENDING – larger number = higher priority</option></select></div>`:''}
+<div class="row"><input id="v${k}" placeholder="Element value" maxlength="8">${k=='p'?`<input id="pr${k}" type="number" min="1" placeholder="Priority (1=high)">`:''}
+<button class="b" id="nq${k}">ENQUEUE (NQ)</button><button class="b g" id="dq${k}">DEQUEUE (DQ)</button><button class="b g" id="ds${k}">DISPLAY</button><button class="b r" id="ex${k}">EXIT</button><button class="b r" id="rs${k}">RESET</button></div>
+<div class="msg" id="msg${k}">Ready. Choose an operation.</div></div>
+<div class="card"><h3>SET MAXIMUM QUEUE CAPACITY</h3><div class="row"><input id="cap${k}" type="number" min="1" max="30" value="5"><button class="b" id="ap${k}">APPLY CAPACITY</button><span class="note">Valid range 1–30</span></div></div>
+<div class="card"><h3>QUEUE STATUS DASHBOARD</h3><div class="stats" id="st${k}"></div>${k=='o'?'<div class="note">Ordinary queue: free space = slots to the right of REAR (space is reclaimed when the queue becomes empty).</div>':''}</div></div>
+<div><div class="card"><h3>OPERATION HISTORY</h3><ol class="hist" id="hs${k}" reversed></ol></div>
+<div class="card"><h3>C PROGRAM IMPLEMENTATION – ${NM[k]} (ARRAY)</h3><pre class="code" id="code${k}"></pre></div></div></div>`;app.appendChild(d);
+const pre=d.querySelector('pre');C[k].split('\n').forEach(l=>{const m=l.match(/^§(\w+)§(.*)$/),sp=document.createElement('span');if(m){sp.dataset.t=m[1];sp.textContent=m[2]}else sp.textContent=l||' ';pre.appendChild(sp)});
+$('#nq'+k).onclick=()=>nq(k);$('#dq'+k).onclick=()=>dq(k);$('#ds'+k).onclick=()=>ds(k);$('#ex'+k).onclick=()=>ex(k);$('#rs'+k).onclick=()=>rs(k);$('#ap'+k).onclick=()=>ap(k);
+[`v${k}`,`pr${k}`].forEach(i=>{const e=$('#'+i);e&&e.addEventListener('keydown',ev=>ev.key=='Enter'&&nq(k))});render(k)});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(e=>e.classList.remove('on'));t.classList.add('on');$('#P'+t.dataset.k).classList.add('on');render(t.dataset.k)});
+function msg(k,t,ok,log){const m=$('#msg'+k);m.textContent=t;m.className='msg '+(ok?'ok':'er');void m.offsetWidth;if(log){const li=document.createElement('li');li.textContent=log;$('#hs'+k).prepend(li)}}
+function hlc(k,tags){document.querySelectorAll('#code'+k+' span').forEach(s=>s.classList.toggle('on',tags.includes(s.dataset.t)));const f=document.querySelector('#code'+k+' span.on');f&&f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function mark(k,id){document.querySelectorAll('#P'+k+' button.b').forEach(b=>b.classList.remove('on'));id&&$('#'+id+k).classList.add('on')}
+function render(k,e={}){const s=S[k],box=$('#viz'+k),[f,r]=ptrs(k),circ=k=='c';box.innerHTML='';let R=0,sz=70;
+if(circ){R=Math.max(90,s.cap*17);sz=Math.max(34,Math.min(70,2*Math.PI*R/s.cap*.8));box.style.height=(2*R+sz+20)+'px';box.style.width=(2*R+sz)+'px'}else{box.style.height='';box.style.width=''}
+for(let i=0;i<s.cap;i++){const it=s.a[i],has=it!=null,d=document.createElement('div');
+d.className='box'+(has?' full':'')+(has&&i==f?' f':'')+(has&&i==r?' r':'')+(k=='p'&&has&&i==0?' top':'')+(e.enter===i?' enter':'')+(e.leave===i?' leave':'')+(e.hl===i?' hl':'');
+let tag=has?(i==f&&i==r?(circ?'F·R':'FRONT·REAR'):i==f?(circ?'F':'FRONT'):i==r?(circ?'R':'REAR'):''):'';
+d.innerHTML=`<small>${circ&&sz<44?'':i}</small><b>${has?val(k,it):''}</b>${k=='p'&&has?`<small>P${it.p}</small>`:''}<span class="t">${tag}</span>`;
+if(circ){const a=-Math.PI/2+2*Math.PI*i/s.cap;d.style.width=d.style.height=sz+'px';d.style.padding='0';d.style.left=(R+R*Math.cos(a))+'px';d.style.top=(10+R+R*Math.sin(a))+'px'}box.appendChild(d)}
+if(circ){const c=document.createElement('div');c.className='center';c.innerHTML=`CIRCULAR<br>FRONT=${f<0?'–':f} · REAR=${r<0?'–':r}<br>↻ wraps to 0`;box.appendChild(c)}
+const n=cnt(k),rm=rem(k),stt=n==0?'EMPTY':rm==0?'FULL':'PARTIALLY FILLED';
+const T=[['FRONT',f<0?'–1':f],['REAR',r<0?'–1':r],['ELEMENTS',n],['MAX CAPACITY',s.cap],['REMAINING',rm],['STATUS',stt]];
+if(k=='p')T.push(['ORDER',s.asc?'ASCENDING':'DESCENDING'],['PRIORITIES',s.a.map(x=>x.p).join(', ')||'–']);
+$('#st'+k).innerHTML=T.map(([a,b])=>`<div class="st"><small>${a}</small><span style="${a=='STATUS'?'font-size:13px;color:'+(stt=='FULL'?'var(--er)':stt=='EMPTY'?'var(--mu)':'var(--ok)'):''}">${b}</span></div>`).join('')}
+async function nq(k){const s=S[k];if(s.b)return;const v=$('#v'+k).value.trim();let p;
+if(!v||v.length>8)return msg(k,'Invalid input – enter a value of 1 to 8 characters.',0);
+if(k=='p'){p=Number($('#pr'+k).value);if(!Number.isInteger(p)||p<1)return msg(k,'Invalid priority – enter a positive integer (1 = highest).',0)}
+s.b=1;mark(k,'nq');
+if(full(k)){hlc(k,['ovf']);msg(k,PF[k]+' OVERFLOW – Queue is full!',0,'NQ('+v+') → OVERFLOW');await w(700);mark(k);s.b=0;return}
+hlc(k,['enq']);$('#inc'+k).innerHTML=`<span class="chip">${v}${k=='p'?' (P'+p+')':''} ▶</span>`;await w(650);$('#inc'+k).innerHTML='';let idx;
+if(k=='o'){if(s.f<0)s.f=0;idx=++s.r;s.a[idx]=v}
+else if(k=='c'){s.r=(s.r+1)%s.cap;idx=s.r;s.a[idx]=v;s.n++}
+else{idx=s.a.findIndex(x=>s.asc?x.p>p:x.p<p);if(idx<0)idx=s.a.length;s.a.splice(idx,0,{v,p})}
+render(k,{enter:idx});$('#v'+k).value='';k=='p'&&($('#pr'+k).value='');
+const wrap=k=='c'&&idx==0&&cnt(k)>1?' (REAR wrapped to 0)':'';
+msg(k,`ENQUEUE SUCCESS – ${v}${k=='p'?' (priority '+p+')':''} inserted at position ${idx}${wrap}.`,1,`NQ(${v}${k=='p'?', P'+p:''}) → position ${idx}${wrap}`);await w(700);mark(k);s.b=0}
+async function dq(k){const s=S[k];if(s.b)return;s.b=1;mark(k,'dq');
+if(!cnt(k)){hlc(k,['und']);msg(k,PF[k]+' UNDERFLOW – Queue is empty!',0,'DQ → UNDERFLOW');await w(700);mark(k);s.b=0;return}
+hlc(k,['deq']);const i=ptrs(k)[0];render(k,{hl:i});await w(450);render(k,{leave:i});await w(620);let v;
+if(k=='o'){v=s.a[s.f];s.a[s.f]=null;if(s.f==s.r)s.f=s.r=-1;else s.f++}
+else if(k=='c'){v=s.a[s.f];s.a[s.f]=null;s.f=(s.f+1)%s.cap;s.n--}
+else{const it=s.a.shift();v=it.v+' (priority '+it.p+')'}
+render(k);msg(k,`DEQUEUE SUCCESS – Deleted element: ${v}`,1,`DQ → deleted ${v}`);await w(500);mark(k);s.b=0}
+async function ds(k){const s=S[k];if(s.b)return;s.b=1;mark(k,'ds');
+if(!cnt(k)){hlc(k,['und']);msg(k,'DISPLAY – Queue is empty!',0,'DISPLAY → empty');await w(600);mark(k);s.b=0;return}
+hlc(k,['dsp']);const o=order(k);for(const i of o){render(k,{hl:i});await w(480)}render(k);
+msg(k,'DISPLAY (FRONT → REAR): '+o.map(i=>k=='p'?`${s.a[i].v}[P${s.a[i].p}]`:s.a[i]).join('  →  '),1,'DISPLAY → '+o.length+' element(s)');mark(k);s.b=0}
+function ex(k){const s=S[k];if(!s.x){s.x=1;msg(k,'EXIT – Are you sure you want to exit '+NM[k]+'? Click EXIT again to confirm.',0);hlc(k,['ex']);setTimeout(()=>s.x=0,5000)}
+else{s.x=0;msg(k,'EXIT confirmed – Thank you for using the '+NM[k]+' visualizer. Data is kept; use RESET to clear.',1,'EXIT confirmed')}}
+function rs(k){const s=S[k];if(s.b)return;const c=s.cap,as=s.asc;init(k,c);S[k].asc=as;$('#inc'+k).innerHTML='';hlc(k,[]);render(k);msg(k,NM[k]+' reset. Capacity kept at '+c+'.',1,'RESET');}
+function ap(k){const s=S[k],nc=Number($('#cap'+k).value);if(s.b)return;
+if(!Number.isInteger(nc)||nc<1||nc>30)return msg(k,'Invalid capacity – enter an integer from 1 to 30.',0);
+const n=cnt(k);if(nc<n)return msg(k,`WARNING – Cannot reduce capacity to ${nc}: queue currently holds ${n} element(s).`,0,`Capacity ${nc} rejected`);
+if(k=='o'&&s.r>=nc)return msg(k,`WARNING – REAR is at index ${s.r}; dequeue elements (or reset) before reducing capacity to ${nc}.`,0,`Capacity ${nc} rejected`);
+if(k=='c'){const o=order(k).map(i=>s.a[i]);s.a=Array.from({length:nc},(_,i)=>o[i]??null);s.f=0;s.r=n?n-1:-1;s.n=n}
+else if(k=='o')s.a=Array.from({length:nc},(_,i)=>s.a[i]??null);
+s.cap=nc;render(k);msg(k,'Maximum capacity set to '+nc+'.',1,'Capacity → '+nc)}
+$('#ord').onchange=e=>{const s=S.p;if(s.b||cnt('p')){e.target.value=s.asc?1:0;return msg('p','Cannot change priority order while the queue has elements – DEQUEUE all or RESET first.',0)}
+s.asc=+e.target.value;const a=s.asc;$('#prp').placeholder=a?'Priority (1 = highest)':'Priority (larger = higher)';
+const sp=[...document.querySelectorAll('#codep span')].find(x=>x.textContent.startsWith('#define ASCENDING'));sp.textContent='#define ASCENDING '+a+'   /* 1: smaller number = higher priority, 0: larger number = higher priority */';
+render('p');msg('p','Priority order set to '+(a?'ASCENDING (smaller number = higher priority).':'DESCENDING (larger number = higher priority).'),1,'Order → '+(a?'ASCENDING':'DESCENDING'))};
+</script><!-- Portal Back Navigation -->
+<style>
+  .dsa-hub-back{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.82);color:#f8fafc;border:1px solid rgba(148,163,184,.35);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+  .dsa-hub-back:hover{transform:translateY(-1px);background:rgba(37,99,235,.92);border-color:rgba(147,197,253,.7);color:#fff}
+  @media (max-width:600px){.dsa-hub-back{padding:6px 11px;font-size:12px}}
+</style>
+<a href="../index.html" class="dsa-hub-back" title="Return to DSA Visualizations Portal">← DSA Hub</a>
+</body></html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binary Tree and BST Visualizer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a1e;--card:rgba(30,26,66,.75);--bd:rgba(150,120,255,.3);--tx:#ece9ff;--mu:#a9a3d6;--pu:#8b5cf6;--bl:#3b82f6;--ok:#34d399;--er:#fb7185;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 10% -10%,#3b1d8f55,transparent),radial-gradient(800px 500px at 100% 10%,#1d4ed855,transparent),var(--bg)}
+.w{max-width:1050px;margin:0 auto;padding:20px 16px 50px}
+h1{text-align:center;font-size:clamp(1.4rem,5vw,2.6rem);margin:14px 0 4px;background:linear-gradient(90deg,#a78bfa,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mu);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-top:16px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h2{margin:0 0 12px;font-size:1.15rem;color:#c4b5fd}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}.tab{flex:1;min-width:200px;background:#1c1847;border:1px solid var(--bd)}.tab.on{background:linear-gradient(135deg,var(--pu),var(--bl));border-color:transparent}
+input{flex:1;min-width:160px;font:600 1.15rem ui-monospace,Menlo,Consolas,monospace;padding:13px 16px;border-radius:14px;border:2px solid var(--bd);background:#120f2e;color:var(--tx);outline:none}
+input:focus{border-color:var(--pu);box-shadow:0 0 0 4px #8b5cf633}
+button{font-weight:700;font-size:.95rem;font-family:inherit;border:0;border-radius:14px;padding:12px 20px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pu),var(--bl));transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #6d4df266}
+button.g{background:#2a2559;border:1px solid var(--bd)}button.d{background:linear-gradient(135deg,#be123c,#9333ea)}button.s{background:linear-gradient(135deg,#0d9488,#3b82f6)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;color:var(--mu)}
+.chip{padding:7px 14px;border-radius:999px;background:#1c1847;border:1px solid var(--bd);font:600 .9rem ui-monospace,Menlo,monospace}.chip:hover{background:var(--pu)}
+.hint{color:var(--mu);font-size:.85rem;margin:10px 0 0}
+.err{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:#fb718522;border:1px solid var(--er);color:#fecdd3}
+.tree{overflow-x:auto;text-align:center;min-height:120px}.tree svg{max-width:100%;height:auto}
+.edge{stroke:#6b5bd6;stroke-width:2}
+.nd circle{fill:#1c1847;stroke:#8b5cf6;stroke-width:2.5;transition:.4s}
+.nd text{fill:#fff;font:700 15px ui-monospace,Menlo,monospace;text-anchor:middle;dominant-baseline:central}
+.nd.pth circle{stroke:#f0abfc}.nd.vis circle{fill:#1d4ed8}.nd.nw circle{fill:#0891b2;stroke:#67e8f9}.nd.fnd circle{fill:#059669;stroke:#6ee7b7;filter:drop-shadow(0 0 8px #34d399)}
+.nd.cur circle{fill:#c026d3;stroke:#f5d0fe;filter:drop-shadow(0 0 8px #e879f9)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mu);font-size:.85rem;justify-content:center}
+.bmsg{margin-top:12px;padding:10px 14px;border-radius:12px;background:#120f2e;border-left:5px solid var(--pu);min-height:44px;color:#d7d2ff}
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05rem}
+th{background:linear-gradient(135deg,#4c2eb8,#1d4ed8);padding:12px;text-align:center}
+td{padding:11px 14px;text-align:center;border-top:1px solid var(--bd);white-space:nowrap}
+tbody tr{animation:up .35s both}tbody tr.cur{background:linear-gradient(90deg,#8b5cf655,#3b82f655);box-shadow:inset 4px 0 0 #c084fc}
+td:first-child{color:#93c5fd;font-weight:800}td:last-child{color:var(--ok);font-weight:800}
+.res{display:none;text-align:center}
+.box{padding:14px;border-radius:14px;background:#120f2e;border:1px solid var(--ok);box-shadow:0 0 22px #34d39944;margin:10px 0}
+.box small{display:block;color:var(--mu)}.box b{font:800 1.7rem ui-monospace,Menlo,monospace;color:var(--ok);word-break:break-word}
+.ok{color:var(--ok);font-weight:700;margin:8px 0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+p,li{color:#d7d2ff;line-height:1.7}ol{padding-left:20px;margin:6px 0}h3{margin:6px 0;color:#93c5fd;font-size:1rem}
+code{background:#120f2e;padding:2px 6px;border-radius:6px;color:#c4b5fd}
+</style></head><body><div class="w">
+<h1>BINARY TREE &amp; BST VISUALIZER</h1><p class="sub">Build trees, search and delete in a BST, and watch every traversal step by step</p>
+
+<section class="card"><div class="tabs"><button class="tab on" id="t1">BINARY TREE</button><button class="tab" id="t2">BINARY SEARCH TREE</button></div></section>
+
+<section class="card" id="bt"><h2>🌳 Enter Binary Tree Nodes</h2>
+<input id="ex" placeholder="e.g. 1 2 3 4 5 N 6" autocomplete="off" spellcheck="false" style="width:100%">
+<div class="row"><button id="bd">BUILD TREE</button><button class="g" id="cl">CLEAR</button><button class="g" id="rs">RESET</button></div>
+<div class="chips"><span>Examples:</span><span id="chips" style="display:contents"></span></div>
+<p class="hint">Enter the nodes level by level, separated by spaces. Use N for an empty place. The node at position k has its children at positions 2k and 2k+1. Use up to 4 letters or digits per node, maximum 31 positions.</p></section>
+
+<section class="card" id="bs" style="display:none"><h2>🔍 Binary Search Tree Operations</h2>
+<input id="bv" type="number" step="1" placeholder="Enter a number" style="width:100%">
+<div class="row"><button id="bi">INSERT</button><button class="d" id="bdl">DELETE</button><button class="s" id="bse">SEARCH</button><button class="g" id="bcl">CLEAR TREE</button></div>
+<div class="chips"><span>Load sample:</span><span id="bchips" style="display:contents"></span></div>
+<p class="hint">Integers from -999 to 999. A BST keeps smaller values on the left and larger values on the right. Duplicates are not allowed, and the tree can hold up to 31 nodes.</p></section>
+
+<div class="err" id="er"></div>
+
+<section class="card"><h2>🖼️ Tree</h2><div class="tree" id="tree"></div>
+<div class="legend"><span>🟣 current node</span><span>🔵 visited</span><span>🟢 found</span><span>🟦 new node</span><span>⭕ in call stack</span></div>
+<div class="bmsg" id="bmsg" style="display:none"></div>
+<div class="row" style="justify-content:center"><button id="b1">INORDER</button><button id="b2">PREORDER</button><button id="b3">POSTORDER</button></div></section>
+
+<section class="card" id="tc" style="display:none"><h2 id="th">📋 Step-by-Step Traversal Table</h2>
+<div class="tw"><table><thead><tr><th>Node</th><th>Call Stack</th><th>Output</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+<section class="card res" id="rc"><h2>✅ Final Result</h2><div class="box"><small id="rl"></small><b id="rp"></b></div><div class="ok" id="ms"></div><button id="cp">📋 COPY RESULT</button></section>
+
+<section class="card"><h2>📚 Algorithm</h2><div class="g3">
+<div><h3>Inorder (Left, Root, Right)</h3><ol><li>Traverse the left subtree.</li><li>Visit the root.</li><li>Traverse the right subtree.</li></ol></div>
+<div><h3>Preorder (Root, Left, Right)</h3><ol><li>Visit the root.</li><li>Traverse the left subtree.</li><li>Traverse the right subtree.</li></ol></div>
+<div><h3>Postorder (Left, Right, Root)</h3><ol><li>Traverse the left subtree.</li><li>Traverse the right subtree.</li><li>Visit the root.</li></ol></div>
+<div><h3>BST Insert / Search</h3><ol><li>Start at the root.</li><li>If the value is smaller, go left. If larger, go right.</li><li>Insert at the first empty place, or stop when the value is found.</li></ol></div>
+<div><h3>BST Delete</h3><ol><li>Search for the node.</li><li>Leaf: remove it.</li><li>One child: replace it with its child.</li><li>Two children: copy the smallest value of the right subtree into it, then delete that smaller node.</li></ol></div></div></section>
+</div>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const EX=['1 2 3 4 5 6 7','1 2 3 4 5 N 6','A B C D E F G','10 5 15 3 7 12 20','1 2 N 3'];
+const BS=[[50,30,70,20,40,60,80],[8,3,10,1,6,14,4,7,13]];
+const NAME={in:'INORDER',pre:'PREORDER',post:'POSTORDER'};
+let mode=1,A=[],L=[],R=[],B=null,tm=null,MAXN=31;
+function show(e){const b=$('er');b.textContent=e?'⚠️ '+e:'';b.style.display=e?'block':'none'}
+function msg(t){const b=$('bmsg');b.style.display=t?'block':'none';b.textContent=t||''}
+function hideOut(){clearInterval(tm);$('tc').style.display='none';$('rc').style.display='none';$('tb').innerHTML='';msg('')}
+function parse(s){const tk=s.split(/[\s,]+/).filter(Boolean);
+if(!tk.length)throw new Error('Please enter the tree nodes.');if(tk.length>MAXN)throw new Error('Maximum 31 positions are allowed.');
+const a=tk.map(x=>/^(n|null|-)$/i.test(x)?null:x);
+a.forEach(v=>{if(v!==null&&!/^[A-Za-z0-9]{1,4}$/.test(v))throw new Error(`Invalid value ‘${v}’. Use up to 4 letters or digits, or N for an empty place.`)});
+if(a[0]===null)throw new Error('The root (first value) cannot be empty.');
+a.forEach((v,i)=>{if(v!==null&&i>0&&a[(i-1)>>1]===null)throw new Error(`Node ‘${v}’ at position ${i+1} has no parent, because its parent place is N.`)});return a}
+function buildBT(){A=parse($('ex').value.trim());const n=A.length;L=[];R=[];
+A.forEach((v,i)=>{const l=2*i+1,r=2*i+2;L[i]=v!==null&&l<n&&A[l]!==null?l:-1;R[i]=v!==null&&r<n&&A[r]!==null?r:-1});draw()}
+function flat(){A=[];L=[];R=[];(function f(n){if(!n)return -1;const i=A.length;n.i=i;A.push(n.v);L.push(-1);R.push(-1);L[i]=f(n.l);R[i]=f(n.r);return i})(B)}
+function draw(){const t=$('tree');if(!A.length){t.innerHTML='<p class="hint">The tree is empty.</p>';return}
+const X=[],D=[];let k=0,md=0;(function f(i,d){if(i<0)return;f(L[i],d+1);X[i]=k++;D[i]=d;md=Math.max(md,d);f(R[i],d+1)})(0,0);
+const W=k*52+30,H=md*70+60,svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);
+const P=i=>[X[i]*52+41,D[i]*70+32];let h='';
+A.forEach((v,i)=>{if(v===null||X[i]===undefined)return;const[x,y]=P(i);[L[i],R[i]].forEach(c=>{if(c>=0){const[x2,y2]=P(c);h+=`<line class="edge" x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/>`}})});
+A.forEach((v,i)=>{if(v===null||X[i]===undefined)return;const[x,y]=P(i);h+=`<g class="nd" id="n${i}"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y}">${v}</text></g>`});
+svg.innerHTML=h;t.innerHTML='';t.appendChild(svg)}
+function trav(type){const rows=[],out=[],path=[],seq=[];
+const vis=n=>{out.push(A[n]);seq.push([n,[...path]]);rows.push([A[n],path.map(x=>A[x]).join(' → '),out.join(' ')])};
+(function rec(n){if(n<0)return;path.push(n);if(type=='pre')vis(n);rec(L[n]);if(type=='in')vis(n);rec(R[n]);if(type=='post')vis(n);path.pop()})(0);return{rows,seq,out}}
+function run(type){hideOut();show('');
+try{if(mode==1)buildBT();else{if(!B)throw new Error('The BST is empty. Insert some values first.');flat();draw()}}catch(e){show(e.message);return}
+const r=trav(type);$('tc').style.display='block';$('th').textContent='📋 Step-by-Step '+NAME[type].charAt(0)+NAME[type].slice(1).toLowerCase()+' Traversal Table';
+const tb=$('tb');let i=0;const g=id=>$('n'+id);
+const step=()=>{tb.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));document.querySelectorAll('.nd').forEach(x=>x.classList.remove('cur','pth'));
+if(i>0)g(r.seq[i-1][0]).classList.add('vis');
+if(i>=r.rows.length){clearInterval(tm);$('rl').textContent=NAME[type]+' TRAVERSAL';$('rp').textContent=r.out.join(' ');$('ms').textContent='Traversal completed successfully!';$('rc').style.display='block';return}
+const[n,p]=r.seq[i];p.forEach(x=>g(x).classList.add('pth'));g(n).classList.add('cur');
+const tr=document.createElement('tr');tr.className='cur';r.rows[i].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr);tr.scrollIntoView({block:'nearest'});i++};
+step();tm=setInterval(step,1400)}
+// BST
+const ins=(n,v)=>!n?{v,l:null,r:null}:(v<n.v?n.l=ins(n.l,v):n.r=ins(n.r,v),n);
+function del(n,v){if(!n)return null;if(v<n.v)n.l=del(n.l,v);else if(v>n.v)n.r=del(n.r,v);else{if(!n.l)return n.r;if(!n.r)return n.l;let s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v)}return n}
+const cnt=n=>n?1+cnt(n.l)+cnt(n.r):0;
+function play(steps,done){clearInterval(tm);let i=0;const t=()=>{document.querySelectorAll('.nd').forEach(x=>x.classList.remove('cur'));
+if(i>=steps.length){clearInterval(tm);done();return}const s=steps[i++];if(s.i!=null){const g=$('n'+s.i);g&&g.classList.add(s.c||'cur')}msg(s.m)};t();tm=setInterval(t,1300)}
+function bst(k){hideOut();show('');const s=$('bv').value.trim(),v=Number(s);
+if(s===''||!Number.isInteger(v)||v<-999||v>999)return show('Please enter an integer between -999 and 999.');
+if(k=='d'&&!B)return show('UNDERFLOW – The BST is empty. Deletion is not possible!');
+if(k=='s'&&!B)return show('The BST is empty. Nothing to search.');
+if(k=='i'&&cnt(B)>=MAXN)return show('OVERFLOW – Maximum 31 nodes are allowed.');
+flat();draw();const st=[];let p=B,par=null,dir='';
+while(p){st.push({i:p.i,m:`Compare ${v} with ${p.v}: ${v==p.v?'they are equal.':v<p.v?v+' is smaller, so go left.':v+' is larger, so go right.'}`});if(v==p.v)break;par=p;dir=v<p.v?'l':'r';p=p[dir]}
+const fin=(m,c)=>()=>{flat();draw();const j=A.indexOf(v);if(c&&j>=0)$('n'+j).classList.add(c);msg(m)};
+if(k=='i'){if(p)return show(`DUPLICATE – ${v} is already in the BST. Duplicates are not allowed.`);
+st.push({m:par?`Empty place found. Insert ${v} as the ${dir=='l'?'left':'right'} child of ${par.v}.`:'The tree is empty, so '+v+' becomes the root.'});
+play(st,()=>{B=ins(B,v);fin(`✅ Inserted ${v} into the BST.`,'nw')()})}
+else if(k=='s'){if(p)st.push({i:p.i,c:'fnd',m:`✅ Found ${v}.`});else st.push({m:`Reached an empty place. ${v} is not in the BST.`});play(st,()=>{})}
+else{if(!p){st.push({m:`Reached an empty place. ${v} is not in the BST, so nothing is deleted.`});return play(st,()=>{})}
+st.push({i:p.i,m:p.l&&p.r?'Node found. It has two children.':p.l||p.r?'Node found. It has one child: replace the node with its child.':'Node found. It is a leaf: simply remove it.'});
+if(p.l&&p.r){let q=p.r;st.push({i:q.i,m:`Find the inorder successor (smallest value in the right subtree). Start at ${q.v}.`});while(q.l){q=q.l;st.push({i:q.i,m:`Go left to ${q.v}.`})}st.push({i:q.i,c:'fnd',m:`Successor is ${q.v}. Copy it into the node, then delete the successor.`})}
+play(st,()=>{B=del(B,v);fin(`✅ Deleted ${v} from the BST.`)()})}}
+function load(a){hideOut();show('');B=null;a.forEach(x=>B=ins(B,x));flat();draw()}
+function setMode(m){mode=m;hideOut();show('');$('t1').classList.toggle('on',m==1);$('t2').classList.toggle('on',m==2);$('bt').style.display=m==1?'':'none';$('bs').style.display=m==2?'':'none';
+if(m==1){try{$('ex').value.trim()?buildBT():(A=[],draw())}catch(e){show(e.message)}}else{flat();draw()}}
+$('t1').onclick=()=>setMode(1);$('t2').onclick=()=>setMode(2);
+$('bd').onclick=()=>{hideOut();show('');try{buildBT()}catch(e){show(e.message)}};
+$('b1').onclick=()=>run('in');$('b2').onclick=()=>run('pre');$('b3').onclick=()=>run('post');
+function clr(){$('ex').value='';hideOut();show('');A=[];draw();$('ex').focus()}
+$('cl').onclick=clr;$('rs').onclick=clr;
+$('bi').onclick=()=>bst('i');$('bdl').onclick=()=>bst('d');$('bse').onclick=()=>bst('s');
+$('bcl').onclick=()=>{hideOut();show('');B=null;A=[];draw()};
+$('cp').onclick=async()=>{const v=$('rp').textContent;try{await navigator.clipboard.writeText(v)}catch(e){}$('ms').textContent='Copied “'+v+'” to clipboard!'};
+EX.forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x;b.onclick=()=>{hideOut();show('');$('ex').value=x;try{buildBT()}catch(e){show(e.message)}};$('chips').appendChild(b)});
+BS.forEach(a=>{const b=document.createElement('button');b.className='chip';b.textContent=a.join(' ');b.onclick=()=>load(a);$('bchips').appendChild(b)});
+setMode(1);
+</script><!-- Portal Back Navigation -->
+<style>
+  .dsa-hub-back{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.82);color:#f8fafc;border:1px solid rgba(148,163,184,.35);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+  .dsa-hub-back:hover{transform:translateY(-1px);background:rgba(37,99,235,.92);border-color:rgba(147,197,253,.7);color:#fff}
+  @media (max-width:600px){.dsa-hub-back{padding:6px 11px;font-size:12px}}
+</style>
+<a href="../index.html" class="dsa-hub-back" title="Return to DSA Visualizations Portal">← DSA Hub</a>
+</body></html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tower of Hanoi Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffe3ee;--bg2:#fff3f8;--bg3:#efe4ff;--card:rgba(255,255,255,.88);--ink:#4a1942;--soft:#8a4a7c;--rose:#e75480;--hot:#d81b60;--lav:#b9a3e8;--line:#f6c4d8;--code:#fff7fb;--glow:#ff2e93;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a1030;--bg2:#1d0f2b;--bg3:#2b1850;--card:rgba(58,26,71,.9);--ink:#ffe6f2;--soft:#e0b0d4;--line:#6b3a7d;--code:#2a1236;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#2a1030;--bg2:#1d0f2b;--bg3:#2b1850;--card:rgba(58,26,71,.9);--ink:#ffe6f2;--soft:#e0b0d4;--line:#6b3a7d;--code:#2a1236;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2) 50%,var(--bg3)) fixed;min-height:100vh;overflow-x:hidden}
+.sp{position:fixed;pointer-events:none;color:var(--lav);opacity:.6;animation:tw 4s ease-in-out infinite;z-index:0}
+@keyframes tw{50%{opacity:.1;transform:scale(.6) rotate(20deg)}}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 14px 50px}
+header{text-align:center;padding:16px 0 6px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(1.7rem,5vw,3rem);margin:0;letter-spacing:.02em;color:var(--hot)}
+.sub{font-weight:800;color:var(--rose);margin:4px 0}.tag{color:var(--soft);margin:2px 0 10px}
+.intro{max-width:720px;margin:0 auto;color:var(--soft);line-height:1.55}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 8px 24px rgba(231,84,128,.13)}
+h2{font-family:Fraunces,Georgia,serif;font-size:1.15rem;margin:0 0 10px;color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-weight:800}
+input[type=number]{width:110px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);font:800 1rem Nunito}
+button{font:800 .85rem Nunito;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;background:linear-gradient(135deg,#f78fb3,var(--hot));box-shadow:0 4px 10px rgba(216,27,96,.3);transition:transform .15s,opacity .15s}
+button:hover:not(:disabled){transform:translateY(-2px)}button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+button.alt{background:linear-gradient(135deg,#c9b6f2,#8e6bd1)}
+button.on{outline:3px solid var(--glow);outline-offset:2px}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#warn{color:var(--hot);font-weight:800;margin-top:8px;min-height:1.2em}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.st{background:linear-gradient(160deg,#fff,#ffe9f2);border:1.5px solid var(--line);border-radius:16px;padding:10px;text-align:center;color:#4a1942}
+:root[data-theme="dark"] .st{background:linear-gradient(160deg,#4a2358,#3a1a47);color:#ffe6f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .st{background:linear-gradient(160deg,#4a2358,#3a1a47);color:#ffe6f2}}
+.st b{display:block;font-size:1.4rem;color:var(--hot)}.st span{font-size:.75rem;font-weight:800}
+.stage{position:relative;height:350px;border-radius:18px;background:linear-gradient(#fff6fa,#ffe4ef);border:1.5px solid var(--line);overflow:hidden;--t:320ms}
+:root[data-theme="dark"] .stage{background:linear-gradient(#35193f,#2a1236)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stage{background:linear-gradient(#35193f,#2a1236)}}
+.base{position:absolute;bottom:0;left:2%;width:96%;height:14px;border-radius:8px;background:linear-gradient(90deg,#e75480,#b9a3e8)}
+.pole{position:absolute;bottom:14px;width:12px;transform:translateX(-50%);border-radius:8px 8px 0 0;background:linear-gradient(90deg,#d17fa8,#f3b6d0,#d17fa8)}
+.zone{position:absolute;bottom:0;top:0;width:33.33%;border-radius:18px;transition:box-shadow .4s,background .4s}
+.zone.win{background:rgba(255,46,147,.13);box-shadow:inset 0 0 40px var(--glow)}
+.disk{position:absolute;transform:translateX(-50%);border-radius:999px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 2px 5px rgba(120,30,80,.3);display:flex;align-items:center;justify-content:center;font:800 .72rem Nunito;color:#4a1942;transition:left var(--t) ease-in-out,bottom var(--t) ease-in-out,box-shadow .2s;z-index:2}
+.disk.lift{box-shadow:0 0 0 3px #fff,0 0 22px 8px var(--glow);z-index:5}
+.labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:800;margin-top:6px}
+.labels div{color:var(--hot)}.labels small{display:block;color:var(--soft);font-weight:700}
+.expl{margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ffe0ee,#eadcff);color:#4a1942;border:1.5px solid var(--line);min-height:90px}
+.expl .h{font-weight:800;color:#b0124f}.chip{display:inline-block;background:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.8rem;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+#log{max-height:240px;overflow:auto;margin:0;padding:0;list-style:none;font-size:.88rem}
+#log li{padding:5px 8px;border-bottom:1px dashed var(--line)}#log li:first-child{background:rgba(255,46,147,.12);border-radius:8px;font-weight:800}
+.ph{padding:9px 12px;border-radius:12px;border:2px solid var(--line);margin-bottom:8px;transition:all .3s}
+.ph.on{background:linear-gradient(135deg,#ff9ac4,#c9b6f2);color:#3a0f33;border-color:var(--glow);box-shadow:0 0 16px rgba(255,46,147,.5);font-weight:800}
+#stack{font:600 .82rem ui-monospace,Menlo,monospace;min-height:60px;overflow-x:auto}
+#stack div{padding:2px 6px;white-space:nowrap;border-left:3px solid var(--lav)}#stack div:last-child{background:rgba(255,46,147,.2);border-color:var(--glow);font-weight:800}
+pre{margin:0;background:var(--code);border:1.5px solid var(--line);border-radius:14px;padding:10px 0;overflow-x:auto;font:500 .85rem/1.55 ui-monospace,Menlo,monospace}
+pre span{display:block;padding:0 14px;white-space:pre;border-left:4px solid transparent}
+pre span.hl{background:rgba(255,46,147,.22);border-color:var(--glow);font-weight:800}
+#ov{position:fixed;inset:0;background:rgba(74,25,66,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#ov.show{display:flex}
+.pop{background:var(--card);backdrop-filter:blur(6px);border:3px solid var(--glow);border-radius:28px;padding:28px;text-align:center;max-width:460px;box-shadow:0 0 50px var(--glow);animation:pp .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pp{from{transform:scale(.4);opacity:0}}
+.pop h2{font-size:1.5rem}
+.fall{position:fixed;top:-20px;z-index:60;pointer-events:none;animation:fl linear forwards}
+@keyframes fl{to{transform:translateY(110vh) rotate(360deg)}}
+#bye{display:none;text-align:center;font:800 1.3rem Fraunces,serif;color:var(--hot);padding:12px}
+@media (prefers-reduced-motion:reduce){.sp,.fall,.pop{animation:none}.disk{transition-duration:1ms!important}}
+</style></head><body>
+<script>/* sparkles */
+document.write(['✦','🎀','✿','⋆','✧','❀','🎀','✦'].map((c,i)=>`<span class="sp" aria-hidden="true" style="left:${(i*13+5)%95}%;top:${(i*29+8)%85}%;font-size:${14+i%3*8}px;animation-delay:${i*.5}s">${c}</span>`).join(''))</script>
+<main>
+<header>
+<h1>🎀 TOWER OF HANOI VISUALIZER 🎀</h1>
+<p class="sub">Move • Solve • Visualize</p>
+<p class="tag">Understand the Recursive Algorithm Through Animation</p>
+<p class="intro">Three rods, a stack of disks, and one rule that makes it hard: a bigger disk can never sit on a smaller one. Move the whole tower from SOURCE to DESTINATION using TEMPORARY as a helper. With n disks the fewest possible moves is 2ⁿ − 1.</p>
+</header>
+
+<section class="card"><h2>✿ Setup</h2>
+<div class="row"><label for="num">SELECT NUMBER OF DISKS</label>
+<input id="num" type="number" min="1" max="15" value="3" inputmode="numeric">
+<button id="bStart">START GAME</button>
+<span class="row" role="group" aria-label="Animation speed"><label>SPEED</label>
+<button class="alt" data-sp="1.8">Slow</button><button class="alt on" data-sp="1">Normal</button><button class="alt" data-sp=".3">Fast</button></span></div>
+<div id="warn" role="status"></div></section>
+
+<section class="card"><h2>✦ Status Dashboard</h2><div class="dash">
+<div class="st"><b id="sN">–</b><span>Disks</span></div>
+<div class="st"><b id="sT">–</b><span>Total moves (2ⁿ−1)</span></div>
+<div class="st"><b id="sC">0</b><span>Current move</span></div>
+<div class="st"><b id="sR">–</b><span>Remaining</span></div>
+<div class="st"><b id="c0">0</b><span>SOURCE disks</span></div>
+<div class="st"><b id="c1">0</b><span>TEMPORARY disks</span></div>
+<div class="st"><b id="c2">0</b><span>DESTINATION disks</span></div>
+<div class="st"><b id="sS" style="font-size:.95rem;padding:7px 0">NOT STARTED</b><span>Puzzle status</span></div></div></section>
+
+<section class="card"><h2>🎀 The Towers</h2>
+<div class="stage" id="stage"><div class="zone" id="z2" style="left:66.66%"></div><div class="base"></div></div>
+<div class="labels"><div>SOURCE<small>Rod 1 · left</small></div><div>TEMPORARY<small>Rod 2 · middle</small></div><div>DESTINATION<small>Rod 3 · right</small></div></div>
+<div class="row" style="margin-top:14px;justify-content:center">
+<button id="bPrev">PREVIOUS MOVE</button><button id="bNext">NEXT MOVE</button><button id="bAuto">AUTO PLAY</button>
+<button id="bPause" class="alt">PAUSE</button><button id="bResume" class="alt">RESUME</button><button id="bReset" class="alt">RESET</button><button id="bExit" class="alt">EXIT</button></div>
+<div class="expl" id="expl" aria-live="polite"><div class="h">STEP-BY-STEP EXPLANATION</div>Choose a number of disks and press START GAME. Then use NEXT MOVE to learn one move at a time.</div>
+<div id="bye">Tower of Hanoi completed. Thank you! 🎀</div></section>
+
+<div class="cols">
+<section class="card"><h2>STEP-BY-STEP EXPLANATION · Operation History</h2><ul id="log"><li>No moves yet.</li></ul></section>
+<section class="card"><h2>HOW RECURSION WORKS</h2>
+<div class="ph" id="p1">1 · Move n−1 disks from SOURCE to TEMPORARY using DESTINATION.</div>
+<div class="ph" id="p2">2 · Move the largest disk from SOURCE to DESTINATION.</div>
+<div class="ph" id="p3">3 · Move n−1 disks from TEMPORARY to DESTINATION using SOURCE.</div>
+<b>Recursive call stack for the current move</b><div id="stack">Call stack appears here.</div></section></div>
+
+<section class="card"><h2>C PROGRAM IMPLEMENTATION</h2><pre id="code" tabindex="0" aria-label="C program"></pre></section>
+</main>
+<div id="ov" role="dialog" aria-modal="true"><div class="pop"><h2>🎉 CONGRATULATIONS! TOWER OF HANOI SOLVED! 🎉</h2>
+<p>Moves taken: <b id="oT"></b><br>Minimum moves required: <b id="oM"></b></p><button id="bAgain">PLAY AGAIN</button></div></div>
+
+<script>
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NAMES=['SOURCE','TEMPORARY','DESTINATION'],IDX={S:0,T:1,D:2},MAX=15;
+const CODE=[
+'#include <stdio.h>','',
+'void hanoi(int n, char source, char temp, char dest) {',
+'    if (n == 1) {                       /* base condition */',
+'        printf("Move Disk 1 from %c to %c\\n", source, dest);',
+'        return;','    }',
+'    hanoi(n - 1, source, dest, temp);   /* step 1 */',
+'    printf("Move Disk %d from %c to %c\\n", n, source, dest);   /* step 2 */',
+'    hanoi(n - 1, temp, source, dest);   /* step 3 */','}','',
+'int main() {','    int n;','    printf("Enter number of disks: ");','    scanf("%d", &n);',
+'    printf("Minimum moves = %d\\n", (1 << n) - 1);',
+'    hanoi(n, \'S\', \'T\', \'D\');   /* S=SOURCE T=TEMPORARY D=DESTINATION */','    return 0;','}'];
+$('code').innerHTML=CODE.map(l=>`<span>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')||' '}</span>`).join('');
+const lines=$('code').children;
+
+let n=0,total=0,k=0,pegs=[[],[],[]],gen=null,hist=[],els={},busy=false,auto=false,paused=false,running=false,started=false,speed=1,logs=[],confirmed=0,dh=20,poleH=100,lift=0;
+
+function* hanoi(m,s,t,d,stack){            // real recursion, yields lazily
+  stack.push(`hanoi(${m}, ${s}, ${t}, ${d})`);
+  if(m===1) yield {disk:1,from:s,to:d,base:true,m,stack:stack.slice()};
+  else{
+    yield* hanoi(m-1,s,d,t,stack);
+    yield {disk:m,from:s,to:d,base:false,m,stack:stack.slice()};
+    yield* hanoi(m-1,t,s,d,stack);
+  }
+  stack.pop();
+}
+const cx=p=>(16.667+p*33.333)+'%';
+function layout(){
+  for(let p=0;p<3;p++)pegs[p].forEach((d,i)=>{const e=els[d];e.style.left=cx(p);e.style.bottom=(14+i*dh)+'px'});
+}
+function build(){
+  const stage=$('stage');stage.querySelectorAll('.disk,.pole').forEach(e=>e.remove());els={};
+  dh=Math.max(14,Math.min(26,Math.floor(250/n)));poleH=Math.min(285,n*dh+50);lift=14+poleH+10;
+  for(let p=0;p<3;p++){const e=document.createElement('div');e.className='pole';e.style.cssText=`left:${cx(p)};height:${poleH}px`;stage.appendChild(e)}
+  pegs=[[],[],[]];
+  for(let d=n;d>=1;d--){
+    const e=document.createElement('div');e.className='disk';e.textContent=d;
+    const w=n===1?20:7+(d-1)*(26-7)/(n-1),h=330-d*(55/n);
+    e.style.cssText=`width:${w}%;height:${dh-3}px;background:linear-gradient(135deg,hsl(${h},85%,78%),hsl(${h},70%,64%))`;
+    stage.appendChild(e);els[d]=e;pegs[0].push(d);
+  }
+  layout();
+}
+function startGame(){
+  const v=Number($('num').value);
+  if(!Number.isInteger(v)||v<1){$('warn').textContent='Enter a whole number of 1 or more.';return false}
+  if(v>MAX){$('warn').textContent=`Up to ${MAX} disks are supported (${(2**MAX-1).toLocaleString()} moves). Please enter a smaller number.`;return false}
+  if(v>10&&confirmed!==v){confirmed=v;$('warn').textContent=`⚠ ${v} disks need ${(2**v-1).toLocaleString()} moves — a very long animation. Moves are generated lazily, and Fast speed helps. Press START GAME again to continue.`;return false}
+  $('warn').textContent=v>10?`Heads up: ${(2**v-1).toLocaleString()} moves ahead.`:'';
+  n=v;total=2**n-1;k=0;hist=[];logs=[];started=true;auto=false;paused=false;
+  gen=hanoi(n,'S','T','D',[]);build();$('ov').classList.remove('show');$('bye').style.display='none';$('z2').classList.remove('win');
+  $('log').innerHTML='<li>Puzzle ready. Minimum moves = 2^'+n+' − 1 = '+total.toLocaleString()+'.</li>';
+  $('expl').innerHTML=`<div class="h">STEP 0 OF ${total}</div>All ${n} disk${n>1?'s are':' is'} on SOURCE. Press NEXT MOVE or AUTO PLAY.`;
+  ui(null);return true;
+}
+async function idle(){auto=false;while(busy||running)await sleep(30)}
+
+async function animate(disk,from,to){
+  const e=els[disk],t=Math.round(320*speed);$('stage').style.setProperty('--t',t+'ms');
+  pegs[from].pop();
+  e.classList.add('lift');e.style.bottom=lift+'px';await sleep(t+30);          // lift
+  e.style.left=cx(to);await sleep(t+30);                                       // slide
+  e.style.bottom=(14+pegs[to].length*dh)+'px';await sleep(t+30);               // lower
+  pegs[to].push(disk);e.classList.remove('lift');
+}
+async function step(dir){
+  if(busy||!started)return false;
+  if(dir>0&&k>=total||dir<0&&k<=0)return false;
+  busy=true;setBtns();
+  let m;
+  if(dir>0){ if(k<hist.length)m=hist[k]; else{m=gen.next().value;hist.push(m)} }
+  else m=hist[k-1];
+  const f=dir>0?IDX[m.from]:IDX[m.to],t=dir>0?IDX[m.to]:IDX[m.from];
+  const top=pegs[f][pegs[f].length-1],dest=pegs[t][pegs[t].length-1];
+  if(top!==m.disk||(dest!==undefined&&dest<m.disk)){ // rule guard
+    $('warn').textContent='Invalid move blocked.';busy=false;setBtns();return false}
+  const num=dir>0?k+1:k;
+  $('expl').innerHTML=dir>0
+   ?`<div class="h">STEP ${num} OF ${total}</div>"Moving Disk ${m.disk} from ${NAMES[f]} to ${NAMES[t]}."<br><span class="chip">Disk ${m.disk}</span><span class="chip">FROM: ${NAMES[f]}</span><span class="chip">TO: ${NAMES[t]}</span><br>${m.base?'Base case: only 1 disk is left in this call, so it moves directly.':`Disk ${m.disk} is the largest in hanoi(${m.m}, …). The ${m.m-1} smaller disk${m.m>2?'s':''} are already out of the way, so it moves now.`}`
+   :`<div class="h">UNDO · STEP ${num} OF ${total}</div>"Moving Disk ${m.disk} back from ${NAMES[f]} to ${NAMES[t]}." The earlier arrangement is restored.`;
+  const mark=lines[m.base?4:8];[...lines].forEach(l=>l.classList.remove('hl'));
+  if(dir>0)mark.classList.add('hl');
+  await animate(m.disk,f,t);
+  k+=dir;
+  logs.unshift(dir>0?`Move ${k}: Disk ${m.disk} ${NAMES[f]} → ${NAMES[t]}`:`↩ Undid move ${k+1}: Disk ${m.disk} back to ${NAMES[t]}`);
+  $('log').innerHTML=logs.slice(0,80).map(x=>`<li>${x}</li>`).join('');
+  busy=false;ui(dir>0?m:hist[k-1]);
+  if(dir>0&&k===total)finish();
+  return true;
+}
+async function run(){
+  if(running)return;running=true;
+  while(auto&&!paused&&k<total){await step(1);if(!auto||paused)break;await sleep(220*speed)}
+  running=false;setBtns();
+}
+function finish(){
+  auto=false;$('z2').classList.add('win');
+  $('oT').textContent=k.toLocaleString();$('oM').textContent=(2**n-1).toLocaleString();
+  setTimeout(()=>{$('ov').classList.add('show');$('bAgain').focus();
+    for(let i=0;i<36;i++){const s=document.createElement('span');s.className='fall';s.textContent=['🎀','✦','✿','💖','✧'][i%5];
+      s.style.cssText=`left:${Math.random()*100}%;font-size:${16+Math.random()*18}px;animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()}s`;
+      document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}},500);
+}
+function ui(m){
+  $('sN').textContent=n||'–';$('sT').textContent=total?total.toLocaleString():'–';$('sC').textContent=k.toLocaleString();
+  $('sR').textContent=started?(total-k).toLocaleString():'–';
+  [0,1,2].forEach(i=>$('c'+i).textContent=pegs[i].length);
+  $('sS').textContent=!started?'NOT STARTED':(k===total?'COMPLETED':'IN PROGRESS');
+  const mid=started?2**(n-1):0;
+  [1,2,3].forEach(i=>$('p'+i).classList.remove('on'));
+  if(started&&k>0)$('p'+(k<mid?1:k===mid?2:3)).classList.add('on');
+  $('stack').innerHTML=m?m.stack.map((s,i)=>`<div style="margin-left:${i*14}px">${s}</div>`).join(''):'Call stack appears here.';
+  if(!m||k===0)[...lines].forEach(l=>l.classList.remove('hl'));
+  setBtns();
+}
+function setBtns(){
+  const free=!busy&&started,live=auto&&!paused;
+  $('bPrev').disabled=!(free&&!live&&k>0);
+  $('bNext').disabled=!(free&&!live&&k<total);
+  $('bAuto').disabled=!started||k>=total||(auto&&!paused);
+  $('bPause').disabled=!(auto&&!paused);
+  $('bResume').disabled=!(auto&&paused);
+  $('bReset').disabled=!started;
+}
+$('bStart').onclick=async()=>{await idle();startGame()};
+$('bNext').onclick=()=>step(1);
+$('bPrev').onclick=()=>step(-1);
+$('bAuto').onclick=()=>{auto=true;paused=false;run()};
+$('bPause').onclick=()=>{paused=true;setBtns();$('expl').insertAdjacentHTML('beforeend','<br><b>⏸ Paused.</b> Press RESUME to continue.')};
+$('bResume').onclick=()=>{paused=false;run()};
+$('bReset').onclick=async()=>{await idle();paused=false;confirmed=Number($('num').value);startGame()};
+$('bExit').onclick=async()=>{await idle();started=false;$('bye').style.display='block';$('expl').innerHTML='<div class="h">EXIT</div>Tower of Hanoi completed. Thank you!';setBtns()};
+$('bAgain').onclick=async()=>{await idle();confirmed=Number($('num').value);startGame()};
+$('num').oninput=()=>{confirmed=0};
+$('num').onkeydown=e=>{if(e.key==='Enter')$('bStart').click()};
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b))});
+startGame();
+</script><!-- Portal Back Navigation -->
+<style>
+  .dsa-hub-back{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.82);color:#f8fafc;border:1px solid rgba(148,163,184,.35);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+  .dsa-hub-back:hover{transform:translateY(-1px);background:rgba(37,99,235,.92);border-color:rgba(147,197,253,.7);color:#fff}
+  @media (max-width:600px){.dsa-hub-back{padding:6px 11px;font-size:12px}}
+</style>
+<a href="../index.html" class="dsa-hub-back" title="Return to DSA Visualizations Portal">← DSA Hub</a>
+</body></html>

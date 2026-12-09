@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>AVL Tree Visualizer</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b0a1e;
+            --card: rgba(30, 26, 66, .75);
+            --bd: rgba(150, 120, 255, .3);
+            --tx: #ece9ff;
+            --mu: #a9a3d6;
+            --pu: #8b5cf6;
+            --bl: #3b82f6;
+            --ok: #34d399;
+            --er: #fb7185;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--tx);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(900px 500px at 10% -10%, #3b1d8f55, transparent), radial-gradient(800px 500px at 100% 10%, #1d4ed855, transparent), var(--bg)
+        }
+
+        .w {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 20px 16px 50px
+        }
+
+        h1 {
+            text-align: center;
+            font-size: clamp(1.5rem, 5vw, 2.7rem);
+            margin: 14px 0 4px;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .sub {
+            text-align: center;
+            color: var(--mu);
+            margin: 0 0 20px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 20px;
+            padding: 18px;
+            margin-top: 16px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+            animation: up .5s both
+        }
+
+        @keyframes up {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 1.15rem;
+            color: #c4b5fd
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            align-items: center
+        }
+
+        input {
+            width: 100%;
+            font: 600 1.15rem ui-monospace, Menlo, Consolas, monospace;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 2px solid var(--bd);
+            background: #120f2e;
+            color: var(--tx);
+            outline: none
+        }
+
+        input:focus {
+            border-color: var(--pu);
+            box-shadow: 0 0 0 4px #8b5cf633
+        }
+
+        button {
+            font-weight: 700;
+            font-size: .95rem;
+            font-family: inherit;
+            border: 0;
+            border-radius: 14px;
+            padding: 12px 20px;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--pu), var(--bl));
+            transition: .2s
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px #6d4df266
+        }
+
+        button.g {
+            background: #2a2559;
+            border: 1px solid var(--bd)
+        }
+
+        button.d {
+            background: linear-gradient(135deg, #be123c, #9333ea)
+        }
+
+        button.s {
+            background: linear-gradient(135deg, #0d9488, #3b82f6)
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            align-items: center;
+            color: var(--mu)
+        }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: #1c1847;
+            border: 1px solid var(--bd);
+            font: 600 .9rem inherit
+        }
+
+        .chip:hover {
+            background: var(--pu)
+        }
+
+        .hint {
+            color: var(--mu);
+            font-size: .85rem;
+            margin: 10px 0 0
+        }
+
+        .err {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #fb718522;
+            border: 1px solid var(--er);
+            color: #fecdd3
+        }
+
+        .tree {
+            overflow-x: auto;
+            text-align: center;
+            min-height: 140px
+        }
+
+        .tree svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        .edge {
+            stroke: #6b5bd6;
+            stroke-width: 2
+        }
+
+        .nd circle {
+            fill: #1c1847;
+            stroke: #8b5cf6;
+            stroke-width: 2.5;
+            transition: .4s
+        }
+
+        .nd text {
+            fill: #fff;
+            font: 700 15px ui-monospace, Menlo, monospace;
+            text-anchor: middle;
+            dominant-baseline: central
+        }
+
+        .nd text.bf {
+            font-size: 11px;
+            fill: #93c5fd;
+            font-weight: 600
+        }
+
+        .nd text.bad {
+            fill: #fb7185;
+            font-weight: 800
+        }
+
+        .nd.cur circle {
+            fill: #c026d3;
+            stroke: #f5d0fe;
+            filter: drop-shadow(0 0 8px #e879f9)
+        }
+
+        .nd.nw circle {
+            fill: #0891b2;
+            stroke: #67e8f9;
+            filter: drop-shadow(0 0 8px #22d3ee)
+        }
+
+        .nd.fnd circle {
+            fill: #059669;
+            stroke: #6ee7b7;
+            filter: drop-shadow(0 0 8px #34d399)
+        }
+
+        .nd.bad circle {
+            fill: #be123c;
+            stroke: #fda4af;
+            filter: drop-shadow(0 0 8px #fb7185)
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            color: var(--mu);
+            font-size: .85rem;
+            justify-content: center
+        }
+
+        .bmsg {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #120f2e;
+            border-left: 5px solid var(--pu);
+            min-height: 48px;
+            line-height: 1.6;
+            color: #d7d2ff
+        }
+
+        .st {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .st div {
+            background: #120f2e;
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 10px;
+            text-align: center
+        }
+
+        .st small {
+            display: block;
+            color: var(--mu)
+        }
+
+        .st b {
+            font-size: 1.2rem;
+            color: #c4b5fd
+        }
+
+        .tw {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--bd)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem
+        }
+
+        th {
+            background: linear-gradient(135deg, #4c2eb8, #1d4ed8);
+            padding: 12px;
+            text-align: center
+        }
+
+        td {
+            padding: 11px 14px;
+            text-align: center;
+            border-top: 1px solid var(--bd)
+        }
+
+        #tb td {
+            font-family: ui-monospace, Menlo, monospace
+        }
+
+        #tb td:first-child {
+            color: #93c5fd;
+            font-weight: 800
+        }
+
+        tbody tr {
+            animation: up .35s both
+        }
+
+        tbody tr.cur {
+            background: linear-gradient(90deg, #8b5cf655, #3b82f655);
+            box-shadow: inset 4px 0 0 #c084fc
+        }
+
+        tbody tr.bad {
+            background: #be123c44;
+            box-shadow: inset 4px 0 0 #fb7185
+        }
+
+        p,
+        li {
+            color: #d7d2ff;
+            line-height: 1.7
+        }
+
+        ol {
+            padding-left: 20px;
+            margin: 6px 0
+        }
+
+        code {
+            background: #120f2e;
+            padding: 2px 6px;
+            border-radius: 6px;
+            color: #c4b5fd
+        }
+    </style>
+</head>
+
+<body>
+    <div class="w">
+        <h1>AVL TREE VISUALIZER</h1>
+        <p class="sub">A self-balancing binary search tree: watch balance factors and rotations</p>
+
+        <section class="card">
+            <h2>⚖️ AVL Operations</h2>
+            <input id="v" type="number" step="1" placeholder="Enter a number">
+            <div class="row"><button id="bi">INSERT</button><button class="d" id="bd">DELETE</button><button class="s"
+                    id="bs">SEARCH</button><button class="g" id="cl">CLEAR TREE</button></div>
+            <div class="chips"><span>Try:</span><span id="chips" style="display:contents"></span></div>
+            <p class="hint">Integers from -999 to 999. Duplicates are not allowed. Maximum 31 nodes. The balance factor
+                (BF) of a node is the height of its left subtree minus the height of its right subtree. An AVL tree
+                always keeps BF at -1, 0 or +1.</p>
+            <div class="err" id="er"></div>
+        </section>
+
+        <section class="card">
+            <h2>🖼️ AVL Tree</h2>
+            <div class="tree" id="tree"></div>
+            <div class="legend"><span>🟣 current node</span><span>🟦 new / rotated node</span><span>🟥 unbalanced
+                    node</span><span>🟢 found</span><span>BF = balance factor (under each node)</span></div>
+            <div class="bmsg" id="bmsg">Insert a number to begin.</div>
+            <div class="st">
+                <div><small>Nodes</small><b id="sn">0</b></div>
+                <div><small>Height</small><b id="sh">0</b></div>
+                <div><small>Root</small><b id="sr">NULL</b></div>
+                <div><small>Status</small><b id="ss">EMPTY</b></div>
+            </div>
+        </section>
+
+        <section class="card" id="tc" style="display:none">
+            <h2>📋 Step-by-Step Balance Check</h2>
+            <div class="tw">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Node</th>
+                            <th>Balance Factor</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tb"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>📚 Algorithm</h2>
+            <ol>
+                <li>Insert or delete the node as in a normal binary search tree.</li>
+                <li>Go back up from that place to the root. For every node on the way, find the balance factor:
+                    <code>BF = height(left) − height(right)</code>.</li>
+                <li>If BF is -1, 0 or +1, the node is balanced. Move up.</li>
+                <li>If BF is +2 or -2, the node is unbalanced. Fix it with a rotation:</li>
+            </ol>
+            <div class="tw">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Case</th>
+                            <th>When</th>
+                            <th>Fix</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LL</td>
+                            <td>BF = +2 and the left child has BF ≥ 0</td>
+                            <td>Right rotation</td>
+                        </tr>
+                        <tr>
+                            <td>RR</td>
+                            <td>BF = -2 and the right child has BF ≤ 0</td>
+                            <td>Left rotation</td>
+                        </tr>
+                        <tr>
+                            <td>LR</td>
+                            <td>BF = +2 and the left child has BF &lt; 0</td>
+                            <td>Left rotation on the left child, then right rotation</td>
+                        </tr>
+                        <tr>
+                            <td>RL</td>
+                            <td>BF = -2 and the right child has BF &gt; 0</td>
+                            <td>Right rotation on the right child, then left rotation</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ol start="5">
+                <li>Continue up to the root. The tree is now a balanced AVL tree.</li>
+            </ol>
+        </section>
+    </div>
+    <script>
+        const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg';
+        const ht = n => n ? 1 + Math.max(ht(n.l), ht(n.r)) : 0, bf = n => ht(n.l) - ht(n.r), clone = n => n ? { v: n.v, l: clone(n.l), r: clone(n.r) } : null, cnt = n => n ? 1 + cnt(n.l) + cnt(n.r) : 0;
+        const rotR = y => { const x = y.l; y.l = x.r; x.r = y; return x }, rotL = x => { const y = x.r; x.r = y.l; y.l = x; return y };
+        const ROT = { LL: 'Right rotation', RR: 'Left rotation', LR: 'Left-Right rotation', RL: 'Right-Left rotation' };
+        const DEM = [['LL demo', [30, 20], 10], ['RR demo', [10, 20], 30], ['LR demo', [30, 10], 20], ['RL demo', [10, 30], 20], ['Sample tree', [50, 30, 70, 20, 40, 60, 80], null]];
+        let B = null, A = [], tm = null;
+        function show(e) { const b = $('er'); b.textContent = e ? '⚠️ ' + e : ''; b.style.display = e ? 'block' : 'none' }
+        function msg(t) { $('bmsg').textContent = t }
+        function addRow(r, c) { $('tc').style.display = 'block'; const tr = document.createElement('tr'); tr.className = c == 'bad' ? 'bad' : 'cur'; $('tb').querySelectorAll('.cur,.bad').forEach(x => x.classList.remove('cur', 'bad')); r.forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td) }); $('tb').appendChild(tr); tr.scrollIntoView({ block: 'nearest' }) }
+        function stats() { const n = cnt(B); $('sn').textContent = n; $('sh').textContent = ht(B); $('sr').textContent = B ? B.v : 'NULL'; $('ss').textContent = n ? 'BALANCED' : 'EMPTY' }
+        function draw(t) {
+            A = []; const L = [], R = [], F = []; (function f(n) { if (!n) return -1; const i = A.length; A.push(n.v); L.push(-1); R.push(-1); F.push(bf(n)); L[i] = f(n.l); R[i] = f(n.r); return i })(t);
+            const el = $('tree'); if (!A.length) { el.innerHTML = '<p class="hint">The tree is empty.</p>'; return }
+            const X = [], D = []; let k = 0, md = 0; (function f(i, d) { if (i < 0) return; f(L[i], d + 1); X[i] = k++; D[i] = d; md = Math.max(md, d); f(R[i], d + 1) })(0, 0);
+            const W = k * 56 + 30, H = md * 80 + 70, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W);
+            const P = i => [X[i] * 56 + 43, D[i] * 80 + 30]; let h = '';
+            A.forEach((v, i) => { const [x, y] = P(i);[L[i], R[i]].forEach(c => { if (c >= 0) { const [x2, y2] = P(c); h += `<line class="edge" x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/>` } }) });
+            A.forEach((v, i) => { const [x, y] = P(i); h += `<g class="nd" id="n${i}"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y}">${v}</text><text class="bf ${Math.abs(F[i]) > 1 ? 'bad' : ''}" x="${x}" y="${y + 34}">BF ${F[i] > 0 ? '+' : ''}${F[i]}</text></g>` });
+            svg.innerHTML = h; el.innerHTML = ''; el.appendChild(svg)
+        }
+        function rebalance(path, fr) {
+            for (let k = path.length - 1; k >= 0; k--) {
+                const n = path[k], b = bf(n), par = k ? path[k - 1] : null;
+                if (Math.abs(b) < 2) { fr.push({ t: clone(B), hl: n.v, c: 'cur', m: `Check ${n.v}: BF = ${b > 0 ? '+' : ''}${b}. It is balanced.`, row: [n.v, b, 'Balanced'] }); continue }
+                const cs = b > 1 ? (bf(n.l) >= 0 ? 'LL' : 'LR') : (bf(n.r) <= 0 ? 'RR' : 'RL');
+                fr.push({ t: clone(B), hl: n.v, c: 'bad', m: `Check ${n.v}: BF = ${b > 0 ? '+' : ''}${b}. UNBALANCED – this is the ${cs} case. Fix: ${ROT[cs]}.`, row: [n.v, b > 0 ? '+' + b : b, `Unbalanced (${cs} case)`] });
+                const rep = x => { if (!par) B = x; else if (par.l === n) par.l = x; else par.r = x }; let nr;
+                if (cs == 'LL') { nr = rotR(n) } else if (cs == 'RR') { nr = rotL(n) }
+                else if (cs == 'LR') { const c = n.l.v; n.l = rotL(n.l); fr.push({ t: clone(B), hl: n.l.v, c: 'nw', m: `LR step 1: left rotation on ${c}. Now the case becomes LL.`, row: [c, '-', 'Left rotation on ' + c] }); nr = rotR(n) }
+                else { const c = n.r.v; n.r = rotR(n.r); fr.push({ t: clone(B), hl: n.r.v, c: 'nw', m: `RL step 1: right rotation on ${c}. Now the case becomes RR.`, row: [c, '-', 'Right rotation on ' + c] }); nr = rotL(n) }
+                rep(nr); fr.push({ t: clone(B), hl: nr.v, c: 'nw', m: `${ROT[cs]} done. ${nr.v} is now the root of this subtree and its BF = ${bf(nr)}.`, row: [nr.v, bf(nr), ROT[cs] + ' done'] })
+            }
+        }
+        function insertOp(v) {
+            const fr = []; let p = B; const path = [];
+            while (p) { path.push(p); fr.push({ t: clone(B), hl: p.v, c: 'cur', m: `Compare ${v} with ${p.v}: ${v < p.v ? v + ' is smaller, go left.' : v + ' is larger, go right.'}` }); p = v < p.v ? p.l : p.r }
+            const nn = { v, l: null, r: null }; if (!path.length) B = nn; else { const q = path[path.length - 1]; v < q.v ? q.l = nn : q.r = nn }
+            fr.push({ t: clone(B), hl: v, c: 'nw', m: `Insert ${v} as a new leaf (normal BST insertion). Now check balance factors from here back up to the root.` });
+            rebalance(path, fr); fr.push({ t: clone(B), hl: null, m: `✅ Inserted ${v}. The tree is a balanced AVL tree.` }); return fr
+        }
+        function deleteOp(v) {
+            const fr = []; let n = B; const up = [];
+            while (n) { fr.push({ t: clone(B), hl: n.v, c: 'cur', m: `Compare ${v} with ${n.v}: ${v == n.v ? 'they are equal. Node found.' : v < n.v ? v + ' is smaller, go left.' : v + ' is larger, go right.'}` }); if (n.v == v) break; up.push(n); n = v < n.v ? n.l : n.r }
+            if (!n) { fr.push({ t: clone(B), hl: null, m: `Reached an empty place. ${v} is not in the tree, so nothing is deleted.` }); return fr }
+            const par = up[up.length - 1], repl = x => { if (!par) B = x; else if (par.l === n) par.l = x; else par.r = x }; let rp;
+            if (!n.l || !n.r) { fr.push({ t: clone(B), hl: n.v, c: 'bad', m: n.l || n.r ? 'The node has one child: replace the node with its child.' : 'The node is a leaf: simply remove it.' }); repl(n.l || n.r); rp = up }
+            else {
+                let q = n.r; const ch = []; fr.push({ t: clone(B), hl: q.v, c: 'cur', m: `Two children: find the inorder successor (smallest value in the right subtree). Start at ${q.v}.` });
+                while (q.l) { ch.push(q); q = q.l; fr.push({ t: clone(B), hl: q.v, c: 'cur', m: `Go left to ${q.v}.` }) }
+                fr.push({ t: clone(B), hl: q.v, c: 'fnd', m: `Successor is ${q.v}. Copy it into the node and remove the successor.` });
+                const sp = ch.length ? ch[ch.length - 1] : n; if (sp === n) n.r = q.r; else sp.l = q.r; n.v = q.v; rp = [...up, n, ...ch]
+            }
+            fr.push({ t: clone(B), hl: null, m: 'Node removed (normal BST deletion). Now check balance factors going back up.' });
+            rebalance(rp, fr); fr.push({ t: clone(B), hl: null, m: `✅ Deleted ${v}. The tree is a balanced AVL tree.` }); return fr
+        }
+        function searchOp(v) {
+            const fr = []; let n = B; while (n) { const f = n.v == v; fr.push({ t: clone(B), hl: n.v, c: f ? 'fnd' : 'cur', m: f ? `✅ Found ${v}.` : `Compare ${v} with ${n.v}: ${v < n.v ? 'smaller, go left.' : 'larger, go right.'}` }); if (f) return fr; n = v < n.v ? n.l : n.r }
+            fr.push({ t: clone(B), hl: null, m: `Reached an empty place. ${v} is not in the tree.` }); return fr
+        }
+        function play(fr) { clearInterval(tm); let i = 0; const t = () => { if (i >= fr.length) { clearInterval(tm); draw(B); stats(); return } const f = fr[i++]; draw(f.t); const j = A.indexOf(f.hl); if (f.hl !== null && j >= 0) $('n' + j).classList.add(f.c || 'cur'); msg(f.m); if (f.row) addRow(f.row, f.c); if (i == fr.length) { clearInterval(tm); stats() } }; t(); tm = setInterval(t, 1400) }
+        function op(k) {
+            clearInterval(tm); show(''); $('tb').innerHTML = ''; $('tc').style.display = 'none'; const s = $('v').value.trim(), v = Number(s);
+            if (s === '' || !Number.isInteger(v) || v < -999 || v > 999) return show('Please enter an integer between -999 and 999.');
+            const has = x => { let n = B; while (n) { if (n.v == x) return true; n = x < n.v ? n.l : n.r } return false };
+            if (k == 'i') { if (has(v)) return show(`DUPLICATE – ${v} is already in the tree. Duplicates are not allowed.`); if (cnt(B) >= 31) return show('OVERFLOW – Maximum 31 nodes are allowed.'); play(insertOp(v)) }
+            else if (!B) return show(k == 'd' ? 'UNDERFLOW – The AVL tree is empty. Deletion is not possible!' : 'The AVL tree is empty. Nothing to search.');
+            else play(k == 'd' ? deleteOp(v) : searchOp(v))
+        }
+        $('bi').onclick = () => op('i'); $('bd').onclick = () => op('d'); $('bs').onclick = () => op('s');
+        $('cl').onclick = () => { clearInterval(tm); B = null; show(''); $('tb').innerHTML = ''; $('tc').style.display = 'none'; $('v').value = ''; draw(null); stats(); msg('Tree cleared. Insert a number to begin.') };
+        DEM.forEach(d => {
+            const b = document.createElement('button'); b.className = 'chip'; b.textContent = d[0]; b.onclick = () => {
+                clearInterval(tm); show(''); $('tb').innerHTML = ''; $('tc').style.display = 'none'; B = null; d[1].forEach(insertOp); draw(B); stats();
+                if (d[2] !== null) { $('v').value = d[2]; msg(`Tree loaded. Click INSERT to add ${d[2]} and watch the ${d[0].split(' ')[0]} rotation.`) } else { $('v').value = ''; msg('Sample tree loaded.') }
+            }; $('chips').appendChild(b)
+        });
+        draw(null); stats();
+    </script>
+<!-- Portal Back Navigation -->
+<style>
+  .dsa-hub-back{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.82);color:#f8fafc;border:1px solid rgba(148,163,184,.35);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+  .dsa-hub-back:hover{transform:translateY(-1px);background:rgba(37,99,235,.92);border-color:rgba(147,197,253,.7);color:#fff}
+  @media (max-width:600px){.dsa-hub-back{padding:6px 11px;font-size:12px}}
+</style>
+<a href="../index.html" class="dsa-hub-back" title="Return to DSA Visualizations Portal">← DSA Hub</a>
+</body>
+
+</html>

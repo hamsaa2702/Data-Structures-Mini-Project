@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Singly Linked List Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffe4ef;--bg2:#f3e3ff;--card:#fff;--card2:#fff0f6;--rose:#e8508a;--hot:#ff2f92;--lav:#a98ae8;--txt:#4a1d3d;--mut:#8a5a7c;--bd:#f8c3da;--sh:0 6px 20px rgba(232,80,138,.18);--ok:#1f9d6b;--er:#d6204f;--hl:#ffd3e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a1226;--bg2:#1f1535;--card:#3a1b36;--card2:#2f162d;--txt:#ffe8f3;--mut:#e0b3cc;--bd:#6a2f59;--sh:0 6px 20px rgba(0,0,0,.4);--hl:#6b2a57;--ok:#5be0aa;--er:#ff7a9c}}
+:root[data-theme="dark"]{--bg1:#2a1226;--bg2:#1f1535;--card:#3a1b36;--card2:#2f162d;--txt:#ffe8f3;--mut:#e0b3cc;--bd:#6a2f59;--sh:0 6px 20px rgba(0,0,0,.4);--hl:#6b2a57;--ok:#5be0aa;--er:#ff7a9c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;color:var(--txt);font-family:'Quicksand',system-ui,sans-serif;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.spk{position:fixed;pointer-events:none;opacity:.55;animation:fl 6s ease-in-out infinite;z-index:0}
+@keyframes fl{50%{transform:translateY(-14px) rotate(12deg)}}
+h1{font-family:'Pacifico',cursive;font-weight:400;font-size:clamp(1.8rem,5vw,3rem);margin:6px 0;background:linear-gradient(90deg,var(--hot),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+.sub{text-align:center;color:var(--rose);letter-spacing:.12em;font-weight:700}
+.card{position:relative;z-index:1;background:var(--card);border:2px solid var(--bd);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-top:16px}
+h2{margin:0 0 10px;font-size:1.05rem;color:var(--rose)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:800px){.g2{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,1fr)}}
+button,input{font:inherit}
+.btn{border:0;border-radius:14px;padding:10px 14px;color:#fff;background:linear-gradient(135deg,var(--hot),var(--lav));box-shadow:0 4px 12px rgba(232,80,138,.3);cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.opb{display:block;width:100%;margin:6px 0;text-align:left;background:var(--card2);color:var(--txt);border:2px solid var(--bd);box-shadow:none}
+.opb.on{background:linear-gradient(135deg,var(--hot),var(--lav));color:#fff;border-color:transparent}
+.ghost{background:var(--card2);color:var(--rose);border:2px solid var(--bd);box-shadow:none}
+input[type=number]{border:2px solid var(--bd);border-radius:12px;padding:9px 12px;background:var(--card2);color:var(--txt);width:130px;outline:none}
+input:focus{border-color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.stage{min-height:70px;display:flex;align-items:center;gap:12px;color:var(--mut)}
+.list{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;padding:10px 0;min-height:150px}
+.nw{display:flex;flex-direction:column;align-items:center}
+.hd{height:24px;font-size:.75rem;font-weight:700;color:#fff;background:var(--rose);padding:2px 10px;border-radius:10px 10px 10px 0;visibility:hidden;margin-bottom:4px}
+.hd.v{visibility:visible}.hd.on{background:var(--hot);box-shadow:0 0 14px var(--hot);animation:pl 1s infinite}
+.node{display:flex;border:3px solid var(--rose);border-radius:12px;overflow:hidden;background:var(--card);transition:.4s}
+.node .d{min-width:52px;padding:10px 6px;text-align:center;font-size:1.1rem;font-weight:700}
+.node .n{min-width:36px;display:grid;place-items:center;background:var(--card2);border-left:3px solid var(--rose);color:var(--rose);font-size:.8rem;padding:0 4px}
+.node.cur{box-shadow:0 0 18px 4px var(--hot);border-color:var(--hot);transform:translateY(-6px)}
+.node.new{box-shadow:0 0 20px 6px var(--lav);border-color:var(--lav);animation:pop .6s}
+.node.del{border-color:var(--er);background:var(--hl);animation:fade 1.2s forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes fade{to{opacity:.25;transform:scale(.8) translateY(14px)}}
+@keyframes pl{50%{transform:scale(1.1)}}
+.ix{font-size:.8rem;color:var(--mut);margin-top:6px}
+.arr{font-size:1.6rem;color:var(--rose);padding:0 4px;margin-bottom:26px;transition:.3s}
+.arr.on{color:var(--hot);transform:scale(1.5);text-shadow:0 0 12px var(--hot)}
+.nul{border:3px dashed var(--lav);color:var(--lav);border-radius:12px;padding:10px 12px;margin-bottom:26px;font-weight:700}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mut)}
+.msg{min-height:48px;padding:10px 14px;border-radius:14px;background:var(--card2);border-left:6px solid var(--lav)}
+.msg.er{border-color:var(--er);color:var(--er)}.msg.ok{border-color:var(--ok)}
+.stat{background:var(--card2);border:2px solid var(--bd);border-radius:16px;padding:10px;text-align:center}
+.stat small{display:block;color:var(--mut)}.stat b{font-size:1.15rem;color:var(--rose);word-break:break-word}
+.bar{height:8px;background:var(--bd);border-radius:6px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),var(--lav));transition:.4s}
+pre{margin:0;overflow-x:auto;max-height:520px;overflow-y:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--card2);border-radius:14px;padding:10px 0}
+.ln{display:block;padding:0 12px;white-space:pre;border-left:4px solid transparent}.ln.hl{background:var(--hl);border-left-color:var(--hot)}
+.k{color:#c2257c}.f{color:#7b52d3}.c{color:#2a9d77}
+.hist{max-height:520px;overflow:auto;margin:0;padding-left:20px}.hist li{margin:6px 0;font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--card);border:2px solid var(--rose);padding:12px 18px;border-radius:16px;box-shadow:var(--sh);transition:.4s;z-index:9;max-width:92vw;text-align:center}
+#toast.s{transform:translate(-50%,0)}#toast.er{border-color:var(--er);color:var(--er)}
+.ex{color:var(--mut);font-size:.9rem;margin:4px 0}
+</style></head><body>
+<div class="wrap">
+<header style="position:relative;z-index:1"><h1>SINGLY LINKED LIST VISUALIZER</h1><div class="sub">Learn • Insert • Delete • Visualize</div></header>
+<section class="card"><h2>🌸 What is a Singly Linked List?</h2><div class="ex">A singly linked list is a linear data structure made of <b>nodes</b>. Each node stores <b>DATA</b> and a <b>NEXT</b> pointer holding the address of the following node. <b>HEAD</b> points to the first node and the last node’s NEXT is <b>NULL</b>. Memory is allocated dynamically with malloc(), so insertion and deletion only need pointer changes, with no shifting of elements.</div></section>
+
+<div class="g2">
+<section class="card"><h2>🌸 INSERTION OPERATIONS</h2><div id="gi"></div></section>
+<section class="card"><h2>🗑️ DELETION OPERATIONS</h2><div id="gd"></div></section>
+</div>
+
+<section class="card"><h2 id="optitle">Choose an operation</h2><div class="ex" id="opdesc"></div>
+<div class="row" id="inputs"></div>
+<div class="row"><button class="btn" id="go">RUN</button>
+<label>Mode: <select id="mode" style="border:2px solid var(--bd);border-radius:10px;padding:6px;background:var(--card2);color:var(--txt)"><option value="auto">AUTO PLAY</option><option value="step">STEP-BY-STEP</option></select></label>
+<button class="btn ghost" id="pause">⏸ Pause</button><button class="btn" id="next">NEXT STEP ➜</button></div>
+<div class="row" style="margin-top:14px"><b>SET MAXIMUM NODE CAPACITY</b><input type="number" id="cap" min="1" step="1" value="8"><button class="btn" id="capb">APPLY CAPACITY</button>
+<button class="btn ghost" id="reset">🧹 RESET</button><button class="btn ghost" id="init">↺ RESTORE INITIAL</button></div></section>
+
+<section class="card"><h2>✨ Linked List</h2>
+<div class="stage" id="stage"></div><div class="list" id="list"></div>
+<div class="legend"><span>🟣 new node</span><span>🔴 being deleted</span><span>🌸 traversal (temp)</span><span>⭐ HEAD</span></div>
+<div class="msg" id="msg" style="margin-top:12px">Pick an operation to begin.</div></section>
+
+<section class="card"><h2>📊 Status Dashboard</h2><div class="g3" id="dash"></div></section>
+
+<div class="g2" style="grid-template-columns:1.6fr 1fr">
+<section class="card"><h2>💻 C PROGRAM IMPLEMENTATION</h2><pre id="code"></pre></section>
+<section class="card"><h2>📜 Operation History</h2><ol class="hist" id="hist"><li>No operations yet</li></ol></section>
+</div>
+<p class="sub" style="font-size:.8rem;position:relative">Data Structures using C • Lab &amp; Viva ready ✨</p>
+</div><div id="toast"></div>
+<script>
+const CODE=String.raw`#include <stdio.h>
+#include <stdlib.h>
+struct node { int data; struct node *next; };
+struct node *head = NULL;
+
+void insertAtBeginning(int x) {
+    struct node *newNode = (struct node*)malloc(sizeof(struct node));
+    newNode->data = x;
+    newNode->next = head;
+    head = newNode;
+}
+void insertAtEnd(int x) {
+    struct node *newNode = (struct node*)malloc(sizeof(struct node));
+    struct node *temp = head;
+    newNode->data = x;
+    newNode->next = NULL;
+    if (head == NULL) { head = newNode; return; }
+    while (temp->next != NULL)
+        temp = temp->next;
+    temp->next = newNode;
+}
+void insertAtPosition(int x, int pos) {
+    struct node *newNode, *temp = head;
+    int i;
+    if (pos == 1) { insertAtBeginning(x); return; }
+    for (i = 1; i < pos - 1 && temp != NULL; i++)
+        temp = temp->next;
+    if (temp == NULL) { printf("INVALID POSITION\n"); return; }
+    newNode = (struct node*)malloc(sizeof(struct node));
+    newNode->data = x;
+    newNode->next = temp->next;
+    temp->next = newNode;
+}
+void deleteAtBeginning() {
+    struct node *temp = head;
+    if (head == NULL) { printf("UNDERFLOW\n"); return; }
+    head = head->next;
+    printf("Deleted: %d\n", temp->data);
+    free(temp);
+}
+void deleteAtEnd() {
+    struct node *temp = head, *prev = NULL;
+    if (head == NULL) { printf("UNDERFLOW\n"); return; }
+    if (head->next == NULL) { printf("Deleted: %d\n", head->data); free(head); head = NULL; return; }
+    while (temp->next != NULL) { prev = temp; temp = temp->next; }
+    prev->next = NULL;
+    printf("Deleted: %d\n", temp->data);
+    free(temp);
+}
+void deleteAtPosition(int pos) {
+    struct node *temp = head, *prev = NULL;
+    int i;
+    if (head == NULL) { printf("UNDERFLOW\n"); return; }
+    if (pos == 1) { deleteAtBeginning(); return; }
+    for (i = 1; i < pos && temp != NULL; i++) { prev = temp; temp = temp->next; }
+    if (temp == NULL) { printf("INVALID POSITION\n"); return; }
+    prev->next = temp->next;
+    printf("Deleted: %d\n", temp->data);
+    free(temp);
+}
+void display() {
+    struct node *temp = head;
+    while (temp != NULL) { printf("%d -> ", temp->data); temp = temp->next; }
+    printf("NULL\n");
+}
+void freeAll() {
+    struct node *t;
+    while (head != NULL) { t = head; head = head->next; free(t); }
+}
+int main() {
+    int ch, x, pos;
+    while (1) {
+        printf("1.InsBeg 2.InsEnd 3.InsPos 4.DelBeg 5.DelEnd 6.DelPos 7.Show 8.Exit: ");
+        scanf("%d", &ch);
+        switch (ch) {
+            case 1: scanf("%d", &x); insertAtBeginning(x); break;
+            case 2: scanf("%d", &x); insertAtEnd(x); break;
+            case 3: scanf("%d %d", &x, &pos); insertAtPosition(x, pos); break;
+            case 4: deleteAtBeginning(); break;
+            case 5: deleteAtEnd(); break;
+            case 6: scanf("%d", &pos); deleteAtPosition(pos); break;
+            case 7: display(); break;
+            case 8: freeAll(); return 0;
+            default: printf("Invalid choice\n");
+        }
+    }
+}`;
+const $=id=>document.getElementById(id);
+const OPS=[
+{k:'ib',g:'i',n:'Insert at Beginning',b:'INSERT AT BEGINNING',v:1,d:'Create a node, set its NEXT to the old HEAD, then move HEAD to it. O(1).'},
+{k:'ie',g:'i',n:'Insert at End',b:'INSERT AT END',v:1,d:'Traverse from HEAD to the last node, then link it to the new node whose NEXT is NULL. O(n).'},
+{k:'ip',g:'i',n:'Insert at Given Position',b:'INSERT AT POSITION',v:1,p:1,d:'Traverse to position−1, set newNode->next = temp->next, then temp->next = newNode. Positions are 1-based (1 to n+1).'},
+{k:'db',g:'d',n:'Delete at Beginning',b:'DELETE AT BEGINNING',d:'Save HEAD in temp, move HEAD to the second node, free the old first node. O(1).'},
+{k:'de',g:'d',n:'Delete at End',b:'DELETE AT END',d:'Traverse to the second-last node, set its NEXT to NULL and free the last node. O(n).'},
+{k:'dp',g:'d',n:'Delete at Given Position',b:'DELETE AT POSITION',p:1,d:'Traverse to position−1, set prev->next = temp->next and free temp. Positions are 1-based (1 to n).'}];
+let L=[],P=null,ui={},cap=8,uid=0,q=[],running=false,paused=false,timer=null,sel=null,opName='Idle',hist=[];
+const mk=v=>({id:++uid,v}),INIT=[10,20,30];
+// code panel
+let fn='g';const lines=CODE.split('\n').map(t=>{const m=t.match(/^(?:void|int) (\w+)/);if(m)fn=m[1];return{t,fn}});
+$('code').innerHTML=lines.map(l=>'<span class="ln">'+l.t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(struct|void|int|if|for|while|return|switch|case|break|default|NULL)\b/g,'<b class="k">$1</b>').replace(/\b(malloc|free|printf|scanf)\b/g,'<b class="f">$1</b>')+'</span>').join('');
+function hl(f,keys){const els=$('code').children;let first=null;lines.forEach((l,i)=>{const on=f&&l.fn==f&&keys.some(k=>l.t.includes(k));els[i].classList.toggle('hl',on);if(on&&!first)first=els[i]});if(first){const c=$('code');c.scrollTop=first.offsetTop-c.offsetTop-80}}
+// UI building
+OPS.forEach(o=>{const b=document.createElement('button');b.className='btn opb';b.id='o'+o.k;b.textContent=(o.g=='i'?'🌸 ':'🗑️ ')+o.n;b.onclick=()=>pick(o);$(o.g=='i'?'gi':'gd').appendChild(b)});
+function pick(o){sel=o;document.querySelectorAll('.opb').forEach(b=>b.classList.toggle('on',b.id=='o'+o.k));$('optitle').textContent=o.n;$('opdesc').textContent=o.d;
+$('inputs').innerHTML=(o.v?'<input type="number" id="iv" step="1" placeholder="Element value">':'')+(o.p?'<input type="number" id="ip" step="1" min="1" placeholder="Position (1-based)">':'');$('go').textContent=o.b}
+function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+let tt;function toast(t,e){const el=$('toast');el.textContent=t;el.className=(e?'er ':'')+'s';clearTimeout(tt);tt=setTimeout(()=>el.className=e?'er':'',2600)}
+function err(t){say('⚠️ '+t,'er');toast(t,1);return false}
+// render
+function render(){
+$('stage').innerHTML=P?`<span>malloc() →</span><div class="node new"><div class="d">${P.v}</div><div class="n">${P.nx==null?'?':'→ '+P.nx}</div></div><span>(new node, not yet in the list)</span>`:'';
+let h='';
+if(!L.length)h+=`<div class="nw"><div class="hd v ${ui.hh?'on':''}">HEAD</div><div class="ix">&nbsp;</div></div><div class="arr">➜</div>`;
+L.forEach((n,i)=>{const c=['node',ui.cur==n.id&&'cur',ui.nw==n.id&&'new',ui.del==n.id&&'del'].filter(Boolean).join(' ');
+h+=`<div class="nw"><div class="hd ${i==0?'v':''} ${ui.hh&&i==0?'on':''}">HEAD ⭐</div><div class="${c}"><div class="d">${n.v}</div><div class="n">${i==L.length-1?'NULL':'➜'}</div></div><div class="ix">pos ${i+1}</div></div><div class="arr ${ui.ah==n.id?'on':''}">➜</div>`});
+h+='<div class="nul">NULL</div>';$('list').innerHTML=h;
+const n=L.length,st=!n?'EMPTY':n>=cap?'FULL':'PARTIALLY FILLED';
+const D=[['🌸','Total nodes',n],['🌸','Max capacity',cap+`<div class="bar"><i style="width:${Math.min(100,n/cap*100)}%"></i></div>`],['⭐','HEAD value',n?L[0].v:'NULL'],['🦄','Last node',n?L[n-1].v:'NULL'],['🌷','List status',st],['✨','Operation',opName]];
+$('dash').innerHTML=D.map(d=>`<div class="stat"><small>${d[0]} ${d[1]}</small><b>${d[2]}</b></div>`).join('');
+$('cap').value=cap;$('next').disabled=!(running&&($('mode').value=='step'||paused));$('pause').disabled=!(running&&$('mode').value=='auto');$('pause').textContent=paused?'▶ Resume':'⏸ Pause'}
+// runner
+const S=(t,f,fnn,k)=>({t,f,fnn,k});
+function stepOnce(){if(!q.length)return;const s=q.shift();ui={};s.f();say(s.t,q.length?'':'ok');hl(s.fnn,s.k);if(!q.length){running=false;opName='Idle';clearTimeout(timer);toast(s.t)}render()}
+function tick(){stepOnce();sched()}
+function sched(){clearTimeout(timer);if(running&&$('mode').value=='auto'&&!paused)timer=setTimeout(tick,1300)}
+function addHist(t){hist.unshift(t);$('hist').innerHTML=hist.map(h=>'<li>'+h+'</li>').join('')}
+function start(o,label,steps){running=true;paused=false;opName=o.n;q=steps;addHist(label);stepOnce();sched();render()}
+$('next').onclick=()=>{if(running)stepOnce()};
+$('pause').onclick=()=>{paused=!paused;paused?clearTimeout(timer):sched();render()};
+$('mode').onchange=()=>{paused=false;sched();render()};
+// plans
+function trav(f,ids,k){const a=[];for(let i=0;i<k;i++)a.push(S(i?`temp = temp->next : move to node ${i+1} (value ${L[i].v})`:`temp = head : start traversal at HEAD (value ${L[0].v})`,()=>ui.cur=ids[i],f,i?['temp = temp->next','temp = temp->next']:['temp = head']));return a}
+function insBeg(v){const nd=mk(v),F='insertAtBeginning',nx=L.length?L[0].v:'NULL';return[
+S(`malloc() creates a new node and stores ${v} in its DATA field.`,()=>P={v},F,['malloc','newNode->data']),
+S(`newNode->next = head : the new node’s NEXT points to ${L.length?'the old first node ('+nx+')':'NULL'}.`,()=>P={v,nx},F,['newNode->next = head']),
+S(`head = newNode : HEAD now points to the new node. ✅ Inserted ${v} at the beginning.`,()=>{P=null;L.unshift(nd);ui.nw=nd.id;ui.hh=1},F,['head = newNode'])]}
+function insEnd(v){const nd=mk(v),F='insertAtEnd',n=L.length,ids=L.map(x=>x.id);
+if(!n)return[S(`malloc() creates a new node with NEXT = NULL.`,()=>P={v,nx:'NULL'},F,['malloc','newNode->next = NULL']),S(`List is empty, so head = newNode. ✅ Inserted ${v}.`,()=>{P=null;L.push(nd);ui.nw=nd.id;ui.hh=1},F,['head == NULL'])];
+return[...trav(F,ids,n),S(`temp->next is NULL, so the last node is reached. malloc() creates the new node with NEXT = NULL.`,()=>{ui.cur=ids[n-1];P={v,nx:'NULL'}},F,['malloc','newNode->next = NULL']),
+S(`temp->next = newNode : last node now links to the new node. ✅ Inserted ${v} at the end.`,()=>{P=null;L.push(nd);ui.nw=nd.id;ui.ah=ids[n-1]},F,['temp->next = newNode'])]}
+function insPos(v,p){if(p==1)return insBeg(v);const nd=mk(v),F='insertAtPosition',ids=L.map(x=>x.id),nx=L[p-1]?L[p-1].v:'NULL';
+return[...trav(F,ids,p-1),S(`Stopped at position ${p-1}. malloc() creates the new node.`,()=>{ui.cur=ids[p-2];P={v}},F,['malloc','newNode->data']),
+S(`newNode->next = temp->next : the new node points to ${nx}.`,()=>{ui.cur=ids[p-2];P={v,nx}},F,['newNode->next = temp->next']),
+S(`temp->next = newNode : node ${p-1} now points to the new node. ✅ Inserted ${v} at position ${p}.`,()=>{P=null;L.splice(p-1,0,nd);ui.nw=nd.id;ui.ah=ids[p-2]},F,['temp->next = newNode'])]}
+function delBeg(){const F='deleteAtBeginning',t=L[0],n2=L[1];return[
+S(`temp = head : the first node (${t.v}) is marked for deletion.`,()=>{ui.cur=t.id;ui.hh=1},F,['temp = head']),
+S(`head = head->next : HEAD moves to ${n2?'the second node ('+n2.v+')':'NULL'}.`,()=>{ui.del=t.id;ui.hh=1},F,['head = head->next']),
+S(`free(temp) : ✅ Deleted ${t.v} from the beginning.`,()=>{L.shift();ui.hh=1},F,['printf("Deleted','free(temp)'])]}
+function delEnd(){const n=L.length,F='deleteAtEnd',ids=L.map(x=>x.id),t=L[n-1];
+if(n==1)return[S(`Only one node (${t.v}). head->next is NULL.`,()=>ui.cur=t.id,F,['head->next == NULL']),S(`free(head); head = NULL : single node is released.`,()=>{ui.del=t.id;ui.hh=1},F,['head->next == NULL']),S(`✅ Deleted ${t.v}. The list is now empty (HEAD → NULL).`,()=>{L.pop();ui.hh=1},F,['head = NULL'])];
+return[...trav(F,ids,n-1).map(s=>(s.k=['while','prev = temp'],s)),S(`prev is the second-last node (${L[n-2].v}); temp is the last node (${t.v}).`,()=>{ui.cur=t.id;ui.ah=ids[n-2]},F,['prev = temp']),
+S(`prev->next = NULL : the second-last node now points to NULL.`,()=>{ui.del=t.id;ui.ah=ids[n-2]},F,['prev->next = NULL']),
+S(`free(temp) : ✅ Deleted ${t.v} from the end.`,()=>{L.pop();ui.ah=ids[n-2]},F,['printf("Deleted','free(temp)'])]}
+function delPos(p){if(p==1)return delBeg();const F='deleteAtPosition',ids=L.map(x=>x.id),t=L[p-1];
+return[...trav(F,ids,p-1).map(s=>(s.k=['for','prev = temp'],s)),S(`temp = node at position ${p} (value ${t.v}); prev is node ${p-1}.`,()=>{ui.cur=t.id;ui.ah=ids[p-2]},F,['prev = temp']),
+S(`prev->next = temp->next : node ${p-1} skips over the selected node.`,()=>{ui.del=t.id;ui.ah=ids[p-2]},F,['prev->next = temp->next']),
+S(`free(temp) : ✅ Deleted ${t.v} from position ${p}.`,()=>{L.splice(p-1,1);ui.ah=ids[p-2]},F,['printf("Deleted','free(temp)'])]}
+// run
+$('go').onclick=()=>{const o=sel;if(!o)return err('Please choose an operation first!');
+if(running)return err('Please finish the current operation first (or use NEXT STEP / Resume).');
+const ins=o.g=='i';let v,p;
+if(o.v){v=parseInt($('iv').value);if(isNaN(v)||v<-9999||v>9999)return err('INVALID INPUT – Please enter an integer between -9999 and 9999!')}
+if(ins&&L.length>=cap)return err('OVERFLOW – Maximum node capacity reached!');
+if(!ins&&!L.length)return err('UNDERFLOW – Linked List is empty. Deletion is not possible!');
+if(o.p){p=parseInt($('ip').value);if(isNaN(p)||p<1||p>L.length+(ins?1:0))return err('INVALID POSITION – Please enter a valid position!')}
+const m={ib:()=>insBeg(v),ie:()=>insEnd(v),ip:()=>insPos(v,p),db:delBeg,de:delEnd,dp:()=>delPos(p)};
+start(o,o.n+(o.v?' – value '+v:'')+(o.p?' – position '+p:''),m[o.k]());if(o.v)$('iv').value=''};
+$('capb').onclick=()=>{const c=parseInt($('cap').value);if(running)return err('Finish the current operation first!');
+if(isNaN(c)||c<1)return err('Capacity must be a positive integer!');
+if(c<L.length)return err(`WARNING – Capacity cannot be less than the current number of nodes (${L.length})!`);
+cap=c;say('✅ Maximum capacity set to '+c,'ok');toast('Capacity set to '+c);render()};
+function stop(){clearTimeout(timer);q=[];running=false;P=null;ui={};opName='Idle';hl(null,[])}
+$('reset').onclick=()=>{stop();L=[];addHist('RESET – list cleared');say('List cleared. HEAD → NULL','ok');render()};
+$('init').onclick=()=>{stop();L=INIT.map(mk);cap=8;hist=[];$('hist').innerHTML='<li>Initial state restored</li>';say('Initial state restored (10 → 20 → 30, capacity 8).','ok');render()};
+// sparkles
+['✨','🌸','⭐','🌷','✨','🌼','⭐','🌸'].forEach((e,i)=>{const s=document.createElement('span');s.className='spk';s.textContent=e;s.style.cssText=`left:${(i*13+5)%95}%;top:${(i*29+8)%85}%;font-size:${16+i%3*8}px;animation-delay:${i*.7}s`;document.body.appendChild(s)});
+L=INIT.map(mk);pick(OPS[0]);render();
+</script><!-- Portal Back Navigation -->
+<style>
+  .dsa-hub-back{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.82);color:#f8fafc;border:1px solid rgba(148,163,184,.35);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+  .dsa-hub-back:hover{transform:translateY(-1px);background:rgba(37,99,235,.92);border-color:rgba(147,197,253,.7);color:#fff}
+  @media (max-width:600px){.dsa-hub-back{padding:6px 11px;font-size:12px}}
+</style>
+<a href="../index.html" class="dsa-hub-back" title="Return to DSA Visualizations Portal">← DSA Hub</a>
+</body></html>

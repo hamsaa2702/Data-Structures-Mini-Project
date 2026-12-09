@@ -169,7 +169,10 @@
 
   NS.getStats = function () {
     var modules = NS.MODULES;
-    var uniqueCategories = new Set(modules.map(function (m) { return m.category; }));
+    var uniqueCategories = new Set(modules.map(function (m) {
+      return m.category;
+    }));
+
     return {
       totalModules: modules.length,
       totalCategories: uniqueCategories.size,
@@ -177,4 +180,5 @@
       frontendOnlyPercent: 100
     };
   };
+
 })(window);

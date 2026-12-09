@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infix Converter & Postfix Evaluator | Interactive Data Structures Tool</title>
+  <meta name="description" content="Convert Infix to Postfix, Infix to Prefix, and automatically evaluate Postfix expressions with step-by-step stack visualization.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Background Glow & Grid -->
+  <div class="bg-grid"></div>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-badge">
+        <svg class="icon-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14" />
+        </svg>
+        Data Structures & Algorithms
+      </div>
+      <h1 class="app-title">Infix Converter &amp; Postfix Evaluator</h1>
+      <p class="app-subtitle">
+        Interactive stack-based expression conversion and evaluation with step-by-step trace tables.
+      </p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-card">
+      <!-- Section 1: Select Operation -->
+      <section class="section-block">
+        <div class="section-label">
+          <span class="step-num">1</span>
+          <span>Select Operation</span>
+        </div>
+
+        <div class="operation-cards" role="radiogroup" aria-label="Select Conversion or Evaluation Operation">
+          <!-- Card 1: Infix to Postfix -->
+          <button type="button" class="op-card active" data-op="infix-to-postfix" role="radio" aria-checked="true">
+            <div class="op-card-header">
+              <div class="op-icon-box op-icon-cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </div>
+              <span class="op-badge">Reverse Polish</span>
+            </div>
+            <h3 class="op-card-title">Infix to Postfix</h3>
+            <p class="op-card-desc">Converts standard mathematical notation to postfix (e.g. <code>A+B*C → ABC*+</code>).</p>
+            <div class="op-card-footer">
+              <span class="op-tag">Operators pop by precedence</span>
+            </div>
+          </button>
+
+          <!-- Card 2: Infix to Prefix -->
+          <button type="button" class="op-card" data-op="infix-to-prefix" role="radio" aria-checked="false">
+            <div class="op-card-header">
+              <div class="op-icon-box op-icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 12H5"></path>
+                  <path d="m12 19-7-7 7-7"></path>
+                </svg>
+              </div>
+              <span class="op-badge">Polish Notation</span>
+            </div>
+            <h3 class="op-card-title">Infix to Prefix</h3>
+            <p class="op-card-desc">Reverses &amp; transforms expression to prefix notation (e.g. <code>A+B*C → +A*BC</code>).</p>
+            <div class="op-card-footer">
+              <span class="op-tag">Reversed stack scan</span>
+            </div>
+          </button>
+
+          <!-- Card 3: Postfix Evaluation -->
+          <button type="button" class="op-card" data-op="postfix-evaluation" role="radio" aria-checked="false">
+            <div class="op-card-header">
+              <div class="op-icon-box op-icon-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7V4h16v3"></path>
+                  <path d="M9 20h6"></path>
+                  <path d="M12 4v16"></path>
+                  <circle cx="18" cy="18" r="3"></circle>
+                </svg>
+              </div>
+              <span class="op-badge">Auto + Stack</span>
+            </div>
+            <h3 class="op-card-title">Postfix Evaluation</h3>
+            <p class="op-card-desc">Auto-converts infix to postfix &amp; computes final value (e.g. <code>2+3*4 → 14</code>).</p>
+            <div class="op-card-footer">
+              <span class="op-tag">Numerical evaluation</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: Input Expression -->
+      <section class="section-block">
+        <div class="section-label-row">
+          <div class="section-label">
+            <span class="step-num">2</span>
+            <span id="inputLabelTitle">Enter Infix Expression</span>
+          </div>
+
+          <!-- Input Format Selector (Visible when Postfix Evaluation is active) -->
+          <div class="input-format-selector" id="inputFormatContainer" style="display: none;">
+            <span class="format-label">Input Format:</span>
+            <div class="format-pill-group">
+              <button type="button" class="format-pill active" data-format="infix" id="formatInfixBtn">
+                Infix (Auto Convert &amp; Eval)
+              </button>
+              <button type="button" class="format-pill" data-format="postfix" id="formatPostfixBtn">
+                Direct Postfix
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expression Input Box -->
+        <div class="input-wrapper">
+          <div class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 7 4 4 20 4 20 7"></polyline>
+              <line x1="9" y1="20" x2="15" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="expressionInput"
+            class="expression-input"
+            placeholder="e.g. A+B*C or (2+3)*4"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button type="button" id="inputClearBtn" class="input-inline-clear" title="Clear input" aria-label="Clear input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Helper Quick Chips -->
+        <div class="example-chips-container">
+          <span class="chips-label">Quick Examples:</span>
+          <div class="chips-list" id="exampleChipsList">
+            <!-- Dynamically populated or default chips -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons-row">
+          <button type="button" id="executeBtn" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="executeBtnText">Convert to Postfix</span>
+          </button>
+
+          <button type="button" id="resetBtn" class="btn btn-secondary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Clear All</span>
+          </button>
+        </div>
+
+        <!-- Error / Info Alert Box -->
+        <div class="alert-box alert-error" id="errorAlert" style="display: none;" role="alert">
+          <div class="alert-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div class="alert-content">
+            <h4 class="alert-title" id="errorTitle">Invalid Expression</h4>
+            <p class="alert-msg" id="errorMessage">Please check your expression syntax.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Results Display -->
+      <section class="section-block" id="resultsSection" style="display: none;">
+        <div class="section-label">
+          <span class="step-num">3</span>
+          <span>Results</span>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="results-grid" id="resultsGrid">
+          <!-- Postfix Evaluation Dual Card (When Postfix Evaluation runs from Infix) -->
+          <div class="result-card" id="convertedPostfixCard" style="display: none;">
+            <div class="result-card-header">
+              <div class="result-badge-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>Step 1: Converted Postfix</span>
+              </div>
+              <button type="button" class="copy-btn" id="copyConvertedPostfixBtn" title="Copy converted postfix" aria-label="Copy converted postfix">
+                <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
+            <div class="result-value-box font-mono" id="convertedPostfixValue">-</div>
+          </div>
+
+          <!-- Primary Result Card (Final Postfix, Prefix, or Numerical Answer) -->
+          <div class="result-card primary-result-card" id="primaryResultCard">
+            <div class="result-card-header">
+              <div class="result-badge-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span id="primaryResultLabel">Output Result</span>
+              </div>
+              <button type="button" class="copy-btn" id="copyPrimaryResultBtn" title="Copy result" aria-label="Copy result">
+                <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
+            <div class="result-value-box font-mono" id="primaryResultValue">-</div>
+            <div class="result-meta" id="resultMetaInfo">Processed in 5 steps</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Step-by-Step Stack Visualization Table -->
+      <section class="section-block" id="stepsSection" style="display: none;">
+        <div class="section-label-row">
+          <div class="section-label">
+            <span class="step-num">4</span>
+            <span>Step-by-Step Stack Operations</span>
+          </div>
+
+          <!-- Table View Tabs (When Postfix Evaluation runs with Infix) -->
+          <div class="table-tab-group" id="tableTabsContainer" style="display: none;">
+            <button type="button" class="table-tab active" data-tab="conversion">
+              1. Infix → Postfix Conversion
+            </button>
+            <button type="button" class="table-tab" data-tab="evaluation">
+              2. Postfix Evaluation
+            </button>
+          </div>
+        </div>
+
+        <!-- Table 1: Infix to Postfix / Prefix Conversion Steps -->
+        <div class="table-wrapper" id="conversionTableWrapper">
+          <div class="table-header-info">
+            <span class="table-caption-badge" id="conversionTableCaption">Trace Table</span>
+            <span class="table-step-count" id="conversionStepCount">0 steps recorded</span>
+          </div>
+          <div class="table-scroll-container">
+            <table class="stack-table" id="conversionTable">
+              <thead>
+                <tr>
+                  <th scope="col" style="width: 80px;">Step</th>
+                  <th scope="col" style="width: 100px;">Symbol</th>
+                  <th scope="col">Operation</th>
+                  <th scope="col" style="width: 220px;">Stack</th>
+                  <th scope="col" style="width: 200px;">Output/Result</th>
+                </tr>
+              </thead>
+              <tbody id="conversionTableBody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: Evaluation Steps (for Postfix Evaluation) -->
+        <div class="table-wrapper" id="evaluationTableWrapper" style="display: none;">
+          <div class="table-header-info">
+            <span class="table-caption-badge table-caption-emerald">Evaluation Trace Table</span>
+            <span class="table-step-count" id="evaluationStepCount">0 steps recorded</span>
+          </div>
+          <div class="table-scroll-container">
+            <table class="stack-table" id="evaluationTable">
+              <thead>
+                <tr>
+                  <th scope="col" style="width: 80px;">Step</th>
+                  <th scope="col" style="width: 100px;">Symbol</th>
+                  <th scope="col">Operation</th>
+                  <th scope="col" style="width: 220px;">Stack</th>
+                  <th scope="col" style="width: 200px;">Output/Result</th>
+                </tr>
+              </thead>
+              <tbody id="evaluationTableBody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Operator Reference Sheet & Algorithm Guide -->
+      <section class="section-block info-drawer">
+        <details class="accordion">
+          <summary class="accordion-summary">
+            <div class="accordion-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+              <span>Operator Precedence &amp; Algorithm Rules Quick Reference</span>
+            </div>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+          <div class="accordion-content">
+            <div class="ref-grid">
+              <!-- Precedence Table -->
+              <div class="ref-card">
+                <h4 class="ref-card-title">Operator Precedence &amp; Associativity</h4>
+                <div class="ref-table-wrapper">
+                  <table class="ref-table">
+                    <thead>
+                      <tr>
+                        <th>Operator</th>
+                        <th>Name</th>
+                        <th>Precedence</th>
+                        <th>Associativity</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>^</code></td>
+                        <td>Exponentiation</td>
+                        <td><span class="badge badge-high">3 (Highest)</span></td>
+                        <td><strong>Right to Left</strong></td>
+                      </tr>
+                      <tr>
+                        <td><code>*</code>, <code>/</code>, <code>%</code></td>
+                        <td>Mult, Div, Mod</td>
+                        <td><span class="badge badge-med">2</span></td>
+                        <td>Left to Right</td>
+                      </tr>
+                      <tr>
+                        <td><code>+</code>, <code>-</code></td>
+                        <td>Add, Sub</td>
+                        <td><span class="badge badge-low">1 (Lowest)</span></td>
+                        <td>Left to Right</td>
+                      </tr>
+                      <tr>
+                        <td><code>( )</code></td>
+                        <td>Parentheses</td>
+                        <td>Special</td>
+                        <td>Innermost first</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Rules Card -->
+              <div class="ref-card">
+                <h4 class="ref-card-title">Three Core Operations</h4>
+                <ul class="ref-list">
+                  <li>
+                    <strong>Infix to Postfix:</strong> Left-to-right scan. Operands output directly. Operators pushed according to precedence. Pop while stack top precedence $\ge$ incoming (strict $>$ for right-associative <code>^</code>).
+                  </li>
+                  <li>
+                    <strong>Infix to Prefix:</strong> Reverse infix, swap <code>(</code> and <code>)</code>, run modified postfix (left-associative pops only when top $>$ incoming), then reverse result.
+                  </li>
+                  <li>
+                    <strong>Postfix Evaluation:</strong> Left-to-right scan. Numbers pushed to stack. When operator arrives, pop <code>operand2</code> first, <code>operand1</code> second, compute <code>operand1 operator operand2</code>, push result.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Infix Converter &amp; Postfix Evaluator &bull; Implemented with vanilla HTML5, CSS3, &amp; JavaScript (Zero dependencies, pure stack algorithms).</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M20 6L9 17l-5-5"></path>
+    </svg>
+    <span id="toastMsg">Copied to clipboard!</span>
+  </div>
+
+  <script src="algorithms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
